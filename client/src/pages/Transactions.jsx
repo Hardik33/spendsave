@@ -1,0 +1,254 @@
+// US4 Add a transaction, US5 Edit or delete a transaction
+import { useEffect, useState } from 'react';
+import { api, formatMoney, todayString } from '../api.js';
+import CategoryBadge from '../components/CategoryBadge.jsx';
+import Loading from '../components/Loading.jsx';
+import { EditIcon, TrashIcon } from '../components/Icons.jsx';
+
+function emptyForm(categories) {
+  return {
+    type: 'expense',
+    amount: '',
+    date: todayString(),
+    categoryId: categories[0]?.id ?? '',
+    note: '',
+  };
+}
+
+export default function Transactions() {
+  const [transactions, setTransactions] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [form, setForm] = useState(emptyForm([]));
+  const [editingId, setEditingId] = useState(null);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  async function load() {
+    const [txs, cats] = await Promise.all([api('/transactions'), api('/categories')]);
+    setTransactions(txs);
+    setCategories(cats);
+    return cats;
+  }
+
+  useEffect(() => {
+    load()
+      .then((cats) => setForm(emptyForm(cats)))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  function update(field, value) {
+    setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  function startEdit(t) {
+    setEditingId(t.id);
+    setForm({
+      type: t.type,
+      amount: String(t.amount),
+      date: t.date,
+      categoryId: t.categoryId,
+      note: t.note || '',
+    });
+    setError('');
+    setMessage('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(emptyForm(categories));
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+    setMessage('');
+    const body = { ...form, amount: Number(form.amount), categoryId: Number(form.categoryId) };
+    try {
+      if (editingId) {
+        await api(`/transactions/${editingId}`, { method: 'PUT', body });
+        setMessage('Transaction updated.');
+      } else {
+        await api('/transactions', { method: 'POST', body });
+        setMessage('Transaction added.');
+      }
+      setEditingId(null);
+      // Keep the same type, date and category so several entries can be added quickly.
+      setForm((f) => ({ ...f, amount: '', note: '' }));
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleDelete(t) {
+    const label = `${t.type} of ${formatMoney(t.amount)} on ${t.date}`;
+    if (!window.confirm(`Delete this ${label}?`)) return;
+    setError('');
+    setMessage('');
+    try {
+      await api(`/transactions/${t.id}`, { method: 'DELETE' });
+      if (editingId === t.id) cancelEdit();
+      setMessage('Transaction deleted.');
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  if (loading) return <Loading />;
+
+  return (
+    <>
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Money in and out</p>
+          <h1>Transactions</h1>
+        </div>
+      </header>
+
+      <div className="two-col">
+        <form className="panel form-panel" onSubmit={handleSubmit}>
+          <h2>{editingId ? 'Edit transaction' : 'New transaction'}</h2>
+          {error && <p className="alert alert-error" role="alert">{error}</p>}
+          {message && <p className="alert alert-success" role="status">{message}</p>}
+
+          <fieldset className="segmented">
+            <legend className="sr-only">Type</legend>
+            <label className={form.type === 'expense' ? 'active expense' : ''}>
+              <input
+                type="radio"
+                name="type"
+                value="expense"
+                checked={form.type === 'expense'}
+                onChange={() => update('type', 'expense')}
+              />
+              Expense
+            </label>
+            <label className={form.type === 'income' ? 'active income' : ''}>
+              <input
+                type="radio"
+                name="type"
+                value="income"
+                checked={form.type === 'income'}
+                onChange={() => update('type', 'income')}
+              />
+              Income
+            </label>
+          </fieldset>
+
+          <div className="field">
+            <label htmlFor="amount">Amount</label>
+            <div className="money-input">
+              <span>$</span>
+              <input
+                id="amount"
+                type="number"
+                inputMode="decimal"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+                value={form.amount}
+                onChange={(e) => update('amount', e.target.value)}
+                required
+              />
+            </div>
+          </div>
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="date">Date</label>
+              <input
+                id="date"
+                type="date"
+                value={form.date}
+                onChange={(e) => update('date', e.target.value)}
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="category">Category</label>
+              <select
+                id="category"
+                value={form.categoryId}
+                onChange={(e) => update('categoryId', e.target.value)}
+                required
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="note">Note <span className="muted">(optional)</span></label>
+            <input
+              id="note"
+              type="text"
+              maxLength={200}
+              value={form.note}
+              onChange={(e) => update('note', e.target.value)}
+              placeholder="e.g. Groceries at No Frills"
+            />
+          </div>
+
+          <div className="actions">
+            <button type="submit" className="btn btn-primary btn-block">
+              {editingId ? 'Save changes' : 'Add transaction'}
+            </button>
+            {editingId && (
+              <button type="button" className="btn btn-light btn-block" onClick={cancelEdit}>Cancel</button>
+            )}
+          </div>
+        </form>
+
+        <section className="panel">
+          <div className="panel-header">
+            <h2>History</h2>
+            <span className="muted small">{transactions.length} total</span>
+          </div>
+          {transactions.length === 0 ? (
+            <div className="empty">
+              <p><strong>Nothing here yet</strong></p>
+              <p className="muted">Transactions you add will show up here.</p>
+            </div>
+          ) : (
+            <ul className="tx-list">
+              {transactions.map((t) => (
+                <li key={t.id} className={editingId === t.id ? 'editing' : ''}>
+                  <CategoryBadge name={t.categoryName} />
+                  <div className="tx-main">
+                    <strong>{t.note || t.categoryName}</strong>
+                    <span className="muted small">{t.categoryName} · {t.date}</span>
+                  </div>
+                  <span className={`tx-amount ${t.type}`}>
+                    {t.type === 'income' ? '+' : '−'}{formatMoney(t.amount)}
+                  </span>
+                  <div className="row-actions">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => startEdit(t)}
+                      aria-label={`Edit ${t.type} of ${formatMoney(t.amount)} on ${t.date}`}
+                    >
+                      <EditIcon size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      onClick={() => handleDelete(t)}
+                      aria-label={`Delete ${t.type} of ${formatMoney(t.amount)} on ${t.date}`}
+                    >
+                      <TrashIcon size={16} />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}

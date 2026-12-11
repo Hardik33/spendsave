@@ -1,0 +1,43 @@
+import { NavLink } from 'react-router-dom';
+import { useAuth } from '../AuthContext.jsx';
+import { DashboardIcon, ListIcon, LogoutIcon, TagIcon, TargetIcon, WalletIcon } from './Icons.jsx';
+
+const LINKS = [
+  { to: '/', label: 'Dashboard', icon: DashboardIcon, end: true },
+  { to: '/transactions', label: 'Transactions', icon: ListIcon },
+  { to: '/budgets', label: 'Budgets', icon: TargetIcon },
+  { to: '/categories', label: 'Categories', icon: TagIcon },
+];
+
+// Sidebar on laptops, bottom tab bar on phones.
+export default function Navbar() {
+  const { user, logout } = useAuth();
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <span className="logo"><WalletIcon size={20} /></span>
+        <span>SpendSave</span>
+      </div>
+
+      <nav className="sidebar-nav" aria-label="Main">
+        {LINKS.map(({ to, label, icon: Icon, end }) => (
+          <NavLink key={to} to={to} end={end}>
+            <Icon />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="sidebar-footer">
+        <div className="sidebar-user">
+          <span className="avatar">{user?.email?.[0]?.toUpperCase()}</span>
+          <span className="sidebar-email" title={user?.email}>{user?.email}</span>
+        </div>
+        <button type="button" className="sidebar-logout" onClick={logout}>
+          <LogoutIcon size={18} />
+          <span>Log out</span>
+        </button>
+      </div>
+    </aside>
+  );
+}

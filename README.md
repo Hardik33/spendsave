@@ -52,3 +52,90 @@ We plan to split SpendSave into four main parts. Each part has a clear job, whic
 
 4. **Database**  
    We will use a PostgreSQL database with tables for users, categories, transactions, budgets and savings goals. Our data is closely connected: each transaction belongs to one user and one category, and each budget is linked to a category and a month. A relational database handles these relationships well and keeps the data consistent. It also makes common calculations, like monthly spending totals per category, simple and fast with SQL queries. Past transactions are kept even after budgets reset, so users can review earlier months.
+
+---
+
+## Running the app locally (Sprint 2)
+
+### What's built so far
+| Story | Feature |
+|---|---|
+| US1 | Create an account (starts with the default categories) |
+| US2 | Log in and log out |
+| US6 | Add, rename and remove categories (transactions in a removed category move to "Other") |
+| US4 | Add income or an expense with an amount, date, category and note |
+| US5 | Edit or delete a transaction |
+| US7 | Set a monthly budget for each category, with progress bars |
+| US8 | Warning when a category reaches 80% of its budget |
+| US10 | Dashboard: this month's income, expenses and balance |
+| US12 | Dashboard: the 5 most recent transactions |
+
+### Project structure
+```
+spendsave/
+├── docker-compose.yml   PostgreSQL for local development
+├── server/              Node.js + Express REST API
+│   └── src/
+│       ├── index.js         starts the server, registers routes
+│       ├── db.js            database connection, runs schema.sql on start
+│       ├── schema.sql       tables: users, categories, transactions, budgets
+│       ├── budgetStatus.js  budget progress and the 80% warning
+│       ├── middleware/auth.js  checks the login token
+│       └── routes/          auth, categories, transactions, budgets, dashboard
+└── client/              React app (Vite)
+    └── src/
+        ├── pages/           Login, Register, Dashboard, Transactions, Categories, Budgets
+        └── components/      Navbar, ProgressBar, AuthForm
+```
+
+### You need
+- [Node.js](https://nodejs.org) 20 or newer
+- PostgreSQL 16: either [Docker Desktop](https://www.docker.com/products/docker-desktop/) (easiest) or a local install such as [Postgres.app](https://postgresapp.com) on Mac
+
+### 1. Start the database
+With Docker, from the project folder:
+```bash
+docker compose up -d
+```
+Without Docker, create a database and user that match `server/.env`:
+```bash
+psql postgres -c "CREATE USER spendsave WITH PASSWORD 'spendsave';"
+psql postgres -c "CREATE DATABASE spendsave OWNER spendsave;"
+```
+
+### 2. Start the API (terminal 1)
+```bash
+cd server
+cp .env.example .env
+npm install
+npm run dev
+```
+The tables are created automatically the first time it starts. You should see `SpendSave API running on http://localhost:5001`.
+
+### 3. Start the React app (terminal 2)
+```bash
+cd client
+npm install
+npm run dev
+```
+Open http://localhost:5173 and create an account.
+
+### API endpoints
+All endpoints except register and login need the header `Authorization: Bearer <token>`.
+
+| Method | Endpoint | What it does |
+|---|---|---|
+| POST | /api/auth/register | Create an account `{ email, password }` |
+| POST | /api/auth/login | Log in `{ email, password }` |
+| GET | /api/auth/me | The logged-in user |
+| GET / POST | /api/categories | List or add categories |
+| PUT / DELETE | /api/categories/:id | Rename or remove a category |
+| GET / POST | /api/transactions | List or add transactions |
+| PUT / DELETE | /api/transactions/:id | Edit or delete a transaction |
+| GET | /api/budgets?month=YYYY-MM | Budgets with amount spent and warnings |
+| PUT | /api/budgets | Set a budget `{ categoryId, amount }` |
+| DELETE | /api/budgets/:id | Clear a budget |
+| GET | /api/dashboard | Balance, recent transactions and warnings |
+
+### Working on the code
+Follow the team agreement: create a branch for each task, open a pull request, and get one approval before merging into `main`.

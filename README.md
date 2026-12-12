@@ -68,6 +68,7 @@ We plan to split SpendSave into four main parts. Each part has a clear job, whic
 | US7 | Set a monthly budget for each category, with progress bars |
 | US8 | Warning when a category reaches 80% of its budget |
 | US10 | Dashboard: this month's income, expenses and balance |
+| US11 | Dashboard: chart of this month's spending by category |
 | US12 | Dashboard: the 5 most recent transactions |
 
 ### Project structure

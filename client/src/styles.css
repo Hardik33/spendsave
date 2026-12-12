@@ -414,11 +414,44 @@ body { overflow-x: hidden; }
 /* ---------- Wide screens ---------- */
 .dash-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .dash-grid > .panel { margin-bottom: 0; }
-.mini-budgets { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
+/* Same side padding as the cards below, the pop-up keeps its own */
+.warning-list .warning-card { padding-left: 1.4rem; padding-right: 1.4rem; }
+/* Cancels the row padding so icons line up with the card headings */
+.dash-grid .tx-list { margin: 0 -0.5rem; }
+@media (max-width: 720px) {
+  /* Same side padding as the balance card, minus the 1px border */
+  .dash-grid > .panel, .warning-list .warning-card { padding-left: calc(1.25rem - 1px); padding-right: calc(1.25rem - 1px); }
+  .dash-grid .tx-list { margin: 0 -0.25rem; }
+}
+/* Recent transactions fill the left column, the chart and budgets stack on the right */
+@media (min-width: 1101px) {
+  .dash-grid { grid-template-rows: auto 1fr; }
+  .dash-grid > .panel { grid-column: 2; }
+  .dash-grid > .dash-recent { grid-column: 1; grid-row: 1 / span 2; }
+}
+.mini-budgets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 .mini-budget-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; }
-.mini-budget-name { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+.mini-budget-name { display: flex; align-items: center; gap: 0.6rem; min-width: 0; font-weight: 600; }
+.mini-budget-name > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-budget-top > .muted { white-space: nowrap; }
 .mini-budget-name .cat-badge { border-radius: 8px; }
 .empty .btn { margin-top: 0.6rem; }
+
+/* Spending chart */
+.donut { display: block; width: 100%; max-width: 220px; margin: 0.25rem auto 1.25rem; }
+.donut text { text-anchor: middle; dominant-baseline: central; }
+.donut-divider { stroke: var(--surface); stroke-width: 3; }
+.donut-letter { font-size: 14px; font-weight: 700; }
+.donut-total { font-weight: 700; fill: var(--text); }
+.donut-caption { font-size: 11px; fill: var(--muted); }
+.donut-legend {
+  list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem;
+}
+.donut-legend li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; }
+.donut-legend .cat-badge { border-radius: 8px; }
+.donut-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.donut-percent { min-width: 2.6rem; text-align: right; }
 @media (max-width: 1100px) {
-  .dash-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .dash-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }

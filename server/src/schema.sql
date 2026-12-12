@@ -19,6 +19,22 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE UNIQUE INDEX IF NOT EXISTS categories_user_name_idx
   ON categories (user_id, lower(name));
 
+-- Category colours, added after the first version of this table
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS color TEXT;
+
+-- Give categories made before colours existed a starting colour
+UPDATE categories
+   SET color = CASE lower(name)
+         WHEN 'food' THEN 'orange'
+         WHEN 'transportation' THEN 'blue'
+         WHEN 'entertainment' THEN 'purple'
+         WHEN 'tuition' THEN 'red'
+         WHEN 'income' THEN 'green'
+         WHEN 'other' THEN 'grey'
+         ELSE (ARRAY['red', 'orange', 'yellow', 'green', 'blue', 'purple'])[1 + id % 6]
+       END
+ WHERE color IS NULL;
+
 CREATE TABLE IF NOT EXISTS transactions (
   id          SERIAL PRIMARY KEY,
   user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

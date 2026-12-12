@@ -45,8 +45,11 @@ router.post('/register', async (req, res) => {
     const user = rows[0];
 
     // Every new account starts with the default categories.
-    for (const name of DEFAULT_CATEGORIES) {
-      await client.query('INSERT INTO categories (user_id, name) VALUES ($1, $2)', [user.id, name]);
+    for (const { name, color } of DEFAULT_CATEGORIES) {
+      await client.query(
+        'INSERT INTO categories (user_id, name, color) VALUES ($1, $2, $3)',
+        [user.id, name, color]
+      );
     }
 
     await client.query('COMMIT');

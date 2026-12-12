@@ -34,28 +34,29 @@ export default function Budgets() {
 
   async function save(e, c) {
     e.preventDefault();
-    setError('');
-    setMessage('');
+    // Old messages stay until the result is in, so the page doesn't jump
     try {
       await api('/budgets', {
         method: 'PUT',
         body: { categoryId: c.categoryId, amount: Number(inputs[c.categoryId]), month: data.month },
       });
-      setMessage(`Saved the ${c.categoryName} budget.`);
       await load();
+      setError('');
+      setMessage(`Saved the ${c.categoryName} budget.`);
     } catch (err) {
+      setMessage('');
       setError(err.message);
     }
   }
 
   async function remove(c) {
-    setError('');
-    setMessage('');
     try {
       await api(`/budgets/${c.budgetId}`, { method: 'DELETE' });
-      setMessage(`Removed the ${c.categoryName} budget.`);
       await load();
+      setError('');
+      setMessage(`Removed the ${c.categoryName} budget.`);
     } catch (err) {
+      setMessage('');
       setError(err.message);
     }
   }
@@ -100,7 +101,7 @@ export default function Budgets() {
           return (
             <section key={c.categoryId} className="panel budget-card">
               <div className="budget-head">
-                <CategoryBadge name={c.categoryName} />
+                <CategoryBadge name={c.categoryName} color={c.categoryColor} />
                 <div className="tx-main">
                   <strong>{c.categoryName}</strong>
                   <span className="muted small">

@@ -62,7 +62,7 @@ We plan to split SpendSave into four main parts. Each part has a clear job, whic
 |---|---|
 | US1 | Create an account (starts with the default categories) |
 | US2 | Log in and log out |
-| US6 | Add, rename and remove categories (transactions in a removed category move to "Other") |
+| US6 | Add, rename, recolour and remove categories (transactions in a removed category move to "Other") |
 | US4 | Add income or an expense with an amount, date, category and note |
 | US5 | Edit or delete a transaction |
 | US7 | Set a monthly budget for each category, with progress bars |
@@ -129,7 +129,7 @@ All endpoints except register and login need the header `Authorization: Bearer <
 | POST | /api/auth/login | Log in `{ email, password }` |
 | GET | /api/auth/me | The logged-in user |
 | GET / POST | /api/categories | List or add categories |
-| PUT / DELETE | /api/categories/:id | Rename or remove a category |
+| PUT / DELETE | /api/categories/:id | Rename, recolour or remove a category |
 | GET / POST | /api/transactions | List or add transactions |
 | PUT / DELETE | /api/transactions/:id | Edit or delete a transaction |
 | GET | /api/budgets?month=YYYY-MM | Budgets with amount spent and warnings |

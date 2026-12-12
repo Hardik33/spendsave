@@ -95,7 +95,7 @@ export default function Dashboard() {
           <ul className="tx-list">
             {data.recentTransactions.map((t) => (
               <li key={t.id}>
-                <CategoryBadge name={t.categoryName} />
+                <CategoryBadge name={t.categoryName} color={t.categoryColor} />
                 <div className="tx-main">
                   <strong>{t.note || t.categoryName}</strong>
                   <span className="muted small">{t.categoryName} · {t.date}</span>
@@ -126,7 +126,7 @@ export default function Dashboard() {
               <li key={b.categoryId}>
                 <div className="mini-budget-top">
                   <span className="mini-budget-name">
-                    <CategoryBadge name={b.categoryName} size={28} />
+                    <CategoryBadge name={b.categoryName} color={b.categoryColor} size={28} />
                     {b.categoryName}
                   </span>
                   <span className="small muted">

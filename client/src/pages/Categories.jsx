@@ -1,18 +1,24 @@
 // US6 Manage categories (add, rename, remove)
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { leastUsedColor } from '../categoryColors.js';
 import CategoryBadge from '../components/CategoryBadge.jsx';
+import ColorPicker from '../components/ColorPicker.jsx';
 import Loading from '../components/Loading.jsx';
 import { EditIcon, PlusIcon, TrashIcon } from '../components/Icons.jsx';
 
 export default function Categories() {
   const [categories, setCategories] = useState([]);
   const [newName, setNewName] = useState('');
+  const [pickedColor, setPickedColor] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState('');
+  const [editColor, setEditColor] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
+
+  const newColor = pickedColor ?? leastUsedColor(categories);
 
   async function load() {
     setCategories(await api('/categories'));
@@ -25,14 +31,15 @@ export default function Categories() {
   }, []);
 
   async function run(action, successMessage) {
-    setError('');
-    setMessage('');
+    // Old messages stay until the result is in, so the page doesn't jump
     try {
       await action();
-      setMessage(successMessage);
       await load();
+      setError('');
+      setMessage(successMessage);
       return true;
     } catch (err) {
+      setMessage('');
       setError(err.message);
       return false;
     }
@@ -41,17 +48,26 @@ export default function Categories() {
   async function handleAdd(e) {
     e.preventDefault();
     const ok = await run(
-      () => api('/categories', { method: 'POST', body: { name: newName } }),
+      () => api('/categories', { method: 'POST', body: { name: newName, color: newColor } }),
       `Added "${newName.trim()}".`
     );
-    if (ok) setNewName('');
+    if (ok) {
+      setNewName('');
+      setPickedColor(null);
+    }
   }
 
-  async function handleRename(e, id) {
+  function startEdit(c) {
+    setEditingId(c.id);
+    setEditName(c.name);
+    setEditColor(c.color);
+  }
+
+  async function handleEdit(e, id) {
     e.preventDefault();
     const ok = await run(
-      () => api(`/categories/${id}`, { method: 'PUT', body: { name: editName } }),
-      'Category renamed.'
+      () => api(`/categories/${id}`, { method: 'PUT', body: { name: editName, color: editColor } }),
+      'Category updated.'
     );
     if (ok) setEditingId(null);
   }
@@ -89,6 +105,7 @@ export default function Categories() {
           placeholder="Add a category, e.g. Rent"
           required
         />
+        <ColorPicker name="new-color" value={newColor} onChange={setPickedColor} />
         <button type="submit" className="btn btn-primary">
           <PlusIcon size={18} /> Add
         </button>
@@ -100,7 +117,7 @@ export default function Categories() {
           return (
             <section key={c.id} className="panel category-card">
               {editingId === c.id ? (
-                <form className="rename-form" onSubmit={(e) => handleRename(e, c.id)}>
+                <form className="rename-form" onSubmit={(e) => handleEdit(e, c.id)}>
                   <label htmlFor={`rename-${c.id}`} className="sr-only">New name for {c.name}</label>
                   <input
                     id={`rename-${c.id}`}
@@ -111,6 +128,7 @@ export default function Categories() {
                     required
                     autoFocus
                   />
+                  <ColorPicker name={`color-${c.id}`} value={editColor} onChange={setEditColor} />
                   <div className="actions">
                     <button type="submit" className="btn btn-primary btn-sm">Save</button>
                     <button type="button" className="btn btn-light btn-sm" onClick={() => setEditingId(null)}>
@@ -120,7 +138,7 @@ export default function Categories() {
                 </form>
               ) : (
                 <>
-                  <CategoryBadge name={c.name} size={44} />
+                  <CategoryBadge name={c.name} color={c.color} size={44} />
                   <div className="tx-main">
                     <strong>{c.name}</strong>
                     <span className="muted small">
@@ -134,8 +152,8 @@ export default function Categories() {
                       <button
                         type="button"
                         className="icon-btn"
-                        onClick={() => { setEditingId(c.id); setEditName(c.name); }}
-                        aria-label={`Rename ${c.name}`}
+                        onClick={() => startEdit(c)}
+                        aria-label={`Edit ${c.name}`}
                       >
                         <EditIcon size={16} />
                       </button>

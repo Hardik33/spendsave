@@ -1,7 +1,7 @@
 // US6 Manage categories
 const express = require('express');
 const { pool } = require('../db');
-const { OTHER_CATEGORY, HttpError, parseName, parseId } = require('../utils');
+const { OTHER_CATEGORY, OTHER_COLOR, HttpError, parseName, parseColor, parseId } = require('../utils');
 
 const router = express.Router();
 
@@ -21,7 +21,7 @@ async function findCategory(db, userId, id) {
 // GET /api/categories
 router.get('/', async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT c.id, c.name, COUNT(t.id)::int AS "transactionCount"
+    `SELECT c.id, c.name, c.color, COUNT(t.id)::int AS "transactionCount"
        FROM categories c
        LEFT JOIN transactions t ON t.category_id = c.id
       WHERE c.user_id = $1
@@ -32,13 +32,14 @@ router.get('/', async (req, res) => {
   res.json(rows);
 });
 
-// POST /api/categories  { name }
+// POST /api/categories  { name, color }
 router.post('/', async (req, res) => {
   const name = parseName(req.body?.name);
+  const color = parseColor(req.body?.color);
   try {
     const { rows } = await pool.query(
-      'INSERT INTO categories (user_id, name) VALUES ($1, $2) RETURNING id, name',
-      [req.userId, name]
+      'INSERT INTO categories (user_id, name, color) VALUES ($1, $2, $3) RETURNING id, name, color',
+      [req.userId, name, color]
     );
     res.status(201).json({ ...rows[0], transactionCount: 0 });
   } catch (err) {
@@ -47,17 +48,18 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT /api/categories/:id  { name }
+// PUT /api/categories/:id  { name, color }
 router.put('/:id', async (req, res) => {
   const id = parseId(req.params.id);
   const name = parseName(req.body?.name);
+  const color = parseColor(req.body?.color);
   const category = await findCategory(pool, req.userId, id);
-  if (isOther(category.name)) throw new HttpError(400, 'The "Other" category can\'t be renamed.');
+  if (isOther(category.name)) throw new HttpError(400, 'The "Other" category can\'t be changed.');
 
   try {
     const { rows } = await pool.query(
-      'UPDATE categories SET name = $1 WHERE id = $2 AND user_id = $3 RETURNING id, name',
-      [name, id, req.userId]
+      'UPDATE categories SET name = $1, color = $2 WHERE id = $3 AND user_id = $4 RETURNING id, name, color',
+      [name, color, id, req.userId]
     );
     res.json(rows[0]);
   } catch (err) {
@@ -83,8 +85,8 @@ router.delete('/:id', async (req, res) => {
     );
     if (!other.rows[0]) {
       other = await client.query(
-        'INSERT INTO categories (user_id, name) VALUES ($1, $2) RETURNING id',
-        [req.userId, OTHER_CATEGORY]
+        'INSERT INTO categories (user_id, name, color) VALUES ($1, $2, $3) RETURNING id',
+        [req.userId, OTHER_CATEGORY, OTHER_COLOR]
       );
     }
     const otherId = other.rows[0].id;

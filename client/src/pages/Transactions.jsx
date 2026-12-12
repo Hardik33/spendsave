@@ -101,24 +101,24 @@ export default function Transactions() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
-    setMessage('');
+    // Old messages stay until the result is in, so the page doesn't jump
     setWarning(null);
     const body = { ...form, amount: Number(form.amount), categoryId: Number(form.categoryId) };
     try {
       if (editingId) {
         await api(`/transactions/${editingId}`, { method: 'PUT', body });
-        setMessage('Transaction updated.');
       } else {
         await api('/transactions', { method: 'POST', body });
-        setMessage('Transaction added.');
       }
       setEditingId(null);
       setDraft(null);
-      // Keep the same type, date and category so several entries can be added quickly.
+      // Keep the same type, date and category so several entries can be added quickly
       setForm((f) => ({ ...f, amount: '', note: '' }));
       await Promise.all([load(), checkBudget(body)]);
+      setError('');
+      setMessage(editingId ? 'Transaction updated.' : 'Transaction added.');
     } catch (err) {
+      setMessage('');
       setError(err.message);
     }
   }
@@ -126,14 +126,14 @@ export default function Transactions() {
   async function handleDelete(t) {
     const label = `${t.type} of ${formatMoney(t.amount)} on ${t.date}`;
     if (!window.confirm(`Delete this ${label}?`)) return;
-    setError('');
-    setMessage('');
     try {
       await api(`/transactions/${t.id}`, { method: 'DELETE' });
       if (editingId === t.id) cancelEdit();
-      setMessage('Transaction deleted.');
       await load();
+      setError('');
+      setMessage('Transaction deleted.');
     } catch (err) {
+      setMessage('');
       setError(err.message);
     }
   }
@@ -261,7 +261,7 @@ export default function Transactions() {
             <ul className="tx-list">
               {transactions.map((t) => (
                 <li key={t.id} className={editingId === t.id ? 'editing' : ''}>
-                  <CategoryBadge name={t.categoryName} />
+                  <CategoryBadge name={t.categoryName} color={t.categoryColor} />
                   <div className="tx-main">
                     <strong>{t.note || t.categoryName}</strong>
                     <span className="muted small">{t.categoryName} · {t.date}</span>

@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, formatMoney, monthLabel } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
+import BudgetWarningCard from '../components/BudgetWarningCard.jsx';
 import CategoryBadge from '../components/CategoryBadge.jsx';
 import Loading from '../components/Loading.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
-import { AlertIcon, ArrowDownIcon, ArrowUpIcon, PlusIcon } from '../components/Icons.jsx';
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from '../components/Icons.jsx';
 
 function greeting() {
   const h = new Date().getHours();
@@ -75,17 +76,7 @@ export default function Dashboard() {
 
       {data.warnings.length > 0 && (
         <section className="warning-list" aria-label="Budget warnings">
-          {data.warnings.map((w) => (
-            <Link to="/budgets" key={w.categoryId} className={`warning-card ${w.over ? 'over' : ''}`}>
-              <AlertIcon size={20} />
-              <div>
-                <strong>
-                  {w.over ? `Over your ${w.categoryName} budget` : `${w.percent}% of ${w.categoryName} budget used`}
-                </strong>
-                <span>{formatMoney(w.spent)} of {formatMoney(w.budget)}</span>
-              </div>
-            </Link>
-          ))}
+          {data.warnings.map((w) => <BudgetWarningCard key={w.categoryId} warning={w} />)}
         </section>
       )}
 

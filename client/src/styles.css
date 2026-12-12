@@ -56,6 +56,7 @@ button { font-family: inherit; }
   display: flex; align-items: center; gap: 0.6rem;
   font-weight: 700; font-size: 1.15rem; padding: 0 0.5rem 1.75rem;
 }
+a.sidebar-brand { color: #fff; text-decoration: none; }
 .logo {
   display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
   background: linear-gradient(135deg, #10b981, #0d9488); color: #fff;
@@ -145,6 +146,17 @@ button { font-family: inherit; }
 .warning-card.over { background: var(--danger-soft); border-color: #fecaca; color: var(--expense); }
 .warning-card strong { display: block; }
 .warning-card span { font-size: 0.85rem; opacity: 0.85; }
+
+/* Budget warning pop-up, top right */
+.toast-area { position: fixed; top: 1.25rem; right: 1.25rem; z-index: 20; width: max-content; max-width: min(480px, calc(100vw - 2rem)); }
+.toast-area .warning-card { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16); animation: toast-in 0.2s ease-out; }
+.warning-close {
+  display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px;
+  margin: -0.25rem -0.35rem 0 auto; border: none; border-radius: 8px;
+  background: transparent; color: inherit; cursor: pointer;
+}
+.warning-close:hover { background: rgba(15, 23, 42, 0.07); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
 
 /* ---------- Transaction lists ---------- */
 .tx-list { list-style: none; margin: 0; padding: 0; }
@@ -340,6 +352,12 @@ body { overflow-x: hidden; }
   .panel { padding: 1rem; border-radius: 14px; margin-bottom: 1rem; }
   .page-header { align-items: flex-start; margin-bottom: 1.1rem; }
   .page-header .btn { width: 100%; }
+
+  /* Budget warning pop-up */
+  .toast-area { top: 1rem; right: 1rem; }
+  .toast-area .warning-card { gap: 0.5rem; padding: 0.8rem 0.75rem; }
+  .toast-area .warning-card strong { font-size: 0.82rem; }
+  .toast-area .warning-card span { font-size: 0.78rem; }
 
   /* Dashboard */
   .hero-card { border-radius: 18px; padding: 1.25rem; }

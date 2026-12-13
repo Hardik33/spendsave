@@ -8,6 +8,9 @@ CREATE TABLE IF NOT EXISTS users (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Display name, set on the profile page (added after the first version of this table)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS name TEXT;
+
 CREATE TABLE IF NOT EXISTS categories (
   id         SERIAL PRIMARY KEY,
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

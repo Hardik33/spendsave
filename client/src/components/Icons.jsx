@@ -116,6 +116,13 @@ export const DownloadIcon = (p) => (
   </Svg>
 );
 
+export const UserIcon = (p) => (
+  <Svg {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </Svg>
+);
+
 export const CheckIcon = (p) => (
   <Svg {...p}>
     <path d="m5 12 5 5L20 7" />

@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import Transactions from './pages/Transactions.jsx';
 import Categories from './pages/Categories.jsx';
 import Budgets from './pages/Budgets.jsx';
+import Profile from './pages/Profile.jsx';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -37,6 +38,7 @@ export default function App() {
       <Route path="/transactions" element={<RequireAuth><Transactions /></RequireAuth>} />
       <Route path="/categories" element={<RequireAuth><Categories /></RequireAuth>} />
       <Route path="/budgets" element={<RequireAuth><Budgets /></RequireAuth>} />
+      <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

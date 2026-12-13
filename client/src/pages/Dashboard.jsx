@@ -35,7 +35,7 @@ export default function Dashboard() {
   if (error) return <p className="alert alert-error" role="alert">{error}</p>;
   if (!data) return <Loading />;
 
-  const name = user?.email?.split('@')[0];
+  const name = user?.name?.split(' ')[0] || user?.email?.split('@')[0];
   // Categories with a budget, the most used first
   const budgets = categories.filter((c) => c.budget).sort((a, b) => b.percent - a.percent);
 

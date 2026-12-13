@@ -72,6 +72,7 @@ We plan to split SpendSave into four main parts. Each part has a clear job, whic
 | US12 | Dashboard: the 5 most recent transactions |
 | US13 | Filter transactions by date range and category, with totals for the results |
 | US14 | Export transactions (all or filtered) to a CSV file that opens in Excel |
+| US21 | Profile page: change your name, email and password |
 
 ### Project structure
 ```
@@ -140,6 +141,8 @@ All endpoints except register and login need the header `Authorization: Bearer <
 | PUT | /api/budgets | Set a budget `{ categoryId, amount }` |
 | DELETE | /api/budgets/:id | Clear a budget |
 | GET | /api/dashboard | Balance, recent transactions and warnings |
+| PUT | /api/profile | Change your name and email `{ name, email }` |
+| PUT | /api/profile/password | Change your password `{ currentPassword, newPassword }` |
 
 ### Working on the code
 Follow the team agreement: create a branch for each task, open a pull request, and get one approval before merging into `main`.

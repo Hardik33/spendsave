@@ -11,21 +11,27 @@ import { DownloadIcon, EditIcon, TrashIcon } from '../components/Icons.jsx';
 const WARNING_POPUP_MS = 5000;
 const NO_FILTERS = { from: '', to: '', categoryId: '' };
 
-function emptyForm(categories) {
+// A new transaction starts with no category, so the user always picks one
+// (before, the first category alphabetically was pre-selected and easy to miss).
+function emptyForm() {
   return {
     type: 'expense',
     amount: '',
     date: todayString(),
-    categoryId: categories[0]?.id ?? '',
+    categoryId: '',
     note: '',
   };
+}
+
+function findCategory(categories, name) {
+  return categories.find((c) => c.name.toLowerCase() === name);
 }
 
 export default function Transactions() {
   const { draft, setDraft } = useTransactionDraft();
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [form, setForm] = useState(draft?.form ?? emptyForm([]));
+  const [form, setForm] = useState(draft?.form ?? emptyForm());
   const [editingId, setEditingId] = useState(draft?.editingId ?? null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -93,8 +99,11 @@ export default function Transactions() {
     load()
       .then((cats) => {
         if (!draft) {
-          setForm(emptyForm(cats));
-        } else if (!cats.some((c) => c.id === Number(draft.form.categoryId))) {
+          setForm(emptyForm());
+        } else if (
+          draft.form.categoryId !== '' &&
+          !cats.some((c) => c.id === Number(draft.form.categoryId))
+        ) {
           // The draft's category was removed, so move it to "Other" like saved transactions
           const other = cats.find((c) => c.name.toLowerCase() === 'other') ?? cats[0];
           setForm({ ...draft.form, categoryId: other?.id ?? '' });
@@ -113,6 +122,12 @@ export default function Transactions() {
 
   function update(field, value) {
     const next = { ...form, [field]: value };
+    // Switching to Income picks the Income category; switching back clears it
+    if (field === 'type') {
+      const income = findCategory(categories, 'income');
+      if (value === 'income' && next.categoryId === '' && income) next.categoryId = income.id;
+      if (value === 'expense' && income && Number(next.categoryId) === income.id) next.categoryId = '';
+    }
     setForm(next);
     setDraft({ form: next, editingId });
   }
@@ -147,7 +162,7 @@ export default function Transactions() {
 
   function cancelEdit() {
     setEditingId(null);
-    setForm(emptyForm(categories));
+    setForm(emptyForm());
     setDraft(null);
   }
 
@@ -271,6 +286,7 @@ export default function Transactions() {
                 onChange={(e) => update('categoryId', e.target.value)}
                 required
               >
+                <option value="" disabled>Choose a category</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}

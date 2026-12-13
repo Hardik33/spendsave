@@ -47,6 +47,42 @@ export async function api(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+// Turns { from: '2026-12-01', categoryId: '' } into '?from=2026-12-01', skipping empty values.
+export function queryString(params) {
+  const qs = new URLSearchParams(
+    Object.entries(params).filter(([, value]) => value !== '' && value !== null && value !== undefined)
+  ).toString();
+  return qs ? `?${qs}` : '';
+}
+
+// Downloads a file from the API (used for the CSV export) with the login token attached.
+export async function apiDownload(path) {
+  const token = getToken();
+  const res = await fetch(`/api${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    let message = `Download failed (error ${res.status}).`;
+    try {
+      message = (await res.json()).error || message;
+    } catch {
+      // No JSON error body
+    }
+    if (res.status === 401 && token) onUnauthorized();
+    throw new Error(message);
+  }
+  const disposition = res.headers.get('Content-Disposition') || '';
+  const filename = disposition.match(/filename="([^"]+)"/)?.[1] || 'spendsave-export.csv';
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 // Money is shown in Canadian dollars with two decimal places.
 const money = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
 export function formatMoney(value) {

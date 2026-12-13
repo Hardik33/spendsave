@@ -70,6 +70,8 @@ We plan to split SpendSave into four main parts. Each part has a clear job, whic
 | US10 | Dashboard: this month's income, expenses and balance |
 | US11 | Dashboard: chart of this month's spending by category |
 | US12 | Dashboard: the 5 most recent transactions |
+| US13 | Filter transactions by date range and category, with totals for the results |
+| US14 | Export transactions (all or filtered) to a CSV file that opens in Excel |
 
 ### Project structure
 ```
@@ -131,7 +133,8 @@ All endpoints except register and login need the header `Authorization: Bearer <
 | GET | /api/auth/me | The logged-in user |
 | GET / POST | /api/categories | List or add categories |
 | PUT / DELETE | /api/categories/:id | Rename, recolour or remove a category |
-| GET / POST | /api/transactions | List or add transactions |
+| GET / POST | /api/transactions | List (filter with `?from=YYYY-MM-DD&to=YYYY-MM-DD&categoryId=3`) or add transactions |
+| GET | /api/transactions/export | Download the matching transactions as a CSV file (same filters) |
 | PUT / DELETE | /api/transactions/:id | Edit or delete a transaction |
 | GET | /api/budgets?month=YYYY-MM | Budgets with amount spent and warnings |
 | PUT | /api/budgets | Set a budget `{ categoryId, amount }` |

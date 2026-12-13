@@ -56,6 +56,7 @@ button { font-family: inherit; }
   display: flex; align-items: center; gap: 0.6rem;
   font-weight: 700; font-size: 1.15rem; padding: 0 0.5rem 1.75rem;
 }
+a.sidebar-brand { color: #fff; text-decoration: none; }
 .logo {
   display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
   background: linear-gradient(135deg, #10b981, #0d9488); color: #fff;
@@ -145,6 +146,17 @@ button { font-family: inherit; }
 .warning-card.over { background: var(--danger-soft); border-color: #fecaca; color: var(--expense); }
 .warning-card strong { display: block; }
 .warning-card span { font-size: 0.85rem; opacity: 0.85; }
+
+/* Budget warning pop-up, top right */
+.toast-area { position: fixed; top: 1.25rem; right: 1.25rem; z-index: 20; width: max-content; max-width: min(480px, calc(100vw - 2rem)); }
+.toast-area .warning-card { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16); animation: toast-in 0.2s ease-out; }
+.warning-close {
+  display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px;
+  margin: -0.25rem -0.35rem 0 auto; border: none; border-radius: 8px;
+  background: transparent; color: inherit; cursor: pointer;
+}
+.warning-close:hover { background: rgba(15, 23, 42, 0.07); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
 
 /* ---------- Transaction lists ---------- */
 .tx-list { list-style: none; margin: 0; padding: 0; }
@@ -258,6 +270,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(5, 150, 105, 0.4
 .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 0 1.25rem; }
 .category-card { display: flex; align-items: center; gap: 0.85rem; padding: 1.1rem; }
 .rename-form { display: grid; gap: 0.6rem; width: 100%; }
+.color-picker { display: flex; align-items: center; gap: 0.35rem; border: none; margin: 0; padding: 0; }
+.color-picker label {
+  display: grid; place-items: center; position: relative; width: 22px; height: 22px; margin: 0;
+  border-radius: 7px; cursor: pointer; transition: transform 0.15s;
+}
+.color-picker label:hover { transform: scale(1.08); }
+.color-picker label:focus-within { box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.45); }
+.color-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; }
 
 /* ---------- Login / register ---------- */
 .auth-page { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
@@ -341,6 +361,12 @@ body { overflow-x: hidden; }
   .page-header { align-items: flex-start; margin-bottom: 1.1rem; }
   .page-header .btn { width: 100%; }
 
+  /* Budget warning pop-up */
+  .toast-area { top: 1rem; right: 1rem; }
+  .toast-area .warning-card { gap: 0.5rem; padding: 0.8rem 0.75rem; }
+  .toast-area .warning-card strong { font-size: 0.82rem; }
+  .toast-area .warning-card span { font-size: 0.78rem; }
+
   /* Dashboard */
   .hero-card { border-radius: 18px; padding: 1.25rem; }
   .hero-card::after { width: 160px; height: 160px; right: -50px; top: -50px; }
@@ -367,7 +393,9 @@ body { overflow-x: hidden; }
   .sidebar-nav a.active svg { color: #34d399; }
 
   /* Categories and budgets */
-  .add-bar { gap: 0.5rem; }
+  .add-bar { gap: 0.6rem; flex-wrap: wrap; }
+  .add-bar .btn { flex: 1; }
+  .color-picker label { width: 26px; height: 26px; }
   .category-card { padding: 0.9rem 1rem; }
   .summary-value { font-size: 1.35rem; }
 
@@ -386,11 +414,44 @@ body { overflow-x: hidden; }
 /* ---------- Wide screens ---------- */
 .dash-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .dash-grid > .panel { margin-bottom: 0; }
-.mini-budgets { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
+/* Same side padding as the cards below, the pop-up keeps its own */
+.warning-list .warning-card { padding-left: 1.4rem; padding-right: 1.4rem; }
+/* Cancels the row padding so icons line up with the card headings */
+.dash-grid .tx-list { margin: 0 -0.5rem; }
+@media (max-width: 720px) {
+  /* Same side padding as the balance card, minus the 1px border */
+  .dash-grid > .panel, .warning-list .warning-card { padding-left: calc(1.25rem - 1px); padding-right: calc(1.25rem - 1px); }
+  .dash-grid .tx-list { margin: 0 -0.25rem; }
+}
+/* Recent transactions fill the left column, the chart and budgets stack on the right */
+@media (min-width: 1101px) {
+  .dash-grid { grid-template-rows: auto 1fr; }
+  .dash-grid > .panel { grid-column: 2; }
+  .dash-grid > .dash-recent { grid-column: 1; grid-row: 1 / span 2; }
+}
+.mini-budgets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 .mini-budget-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; }
-.mini-budget-name { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+.mini-budget-name { display: flex; align-items: center; gap: 0.6rem; min-width: 0; font-weight: 600; }
+.mini-budget-name > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-budget-top > .muted { white-space: nowrap; }
 .mini-budget-name .cat-badge { border-radius: 8px; }
 .empty .btn { margin-top: 0.6rem; }
+
+/* Spending chart */
+.donut { display: block; width: 100%; max-width: 220px; margin: 0.25rem auto 1.25rem; }
+.donut text { text-anchor: middle; dominant-baseline: central; }
+.donut-divider { stroke: var(--surface); stroke-width: 3; }
+.donut-letter { font-size: 14px; font-weight: 700; }
+.donut-total { font-weight: 700; fill: var(--text); }
+.donut-caption { font-size: 11px; fill: var(--muted); }
+.donut-legend {
+  list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem;
+}
+.donut-legend li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; }
+.donut-legend .cat-badge { border-radius: 8px; }
+.donut-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.donut-percent { min-width: 2.6rem; text-align: right; }
 @media (max-width: 1100px) {
-  .dash-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .dash-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }

@@ -8,6 +8,7 @@ async function getBudgetStatus(userId, month) {
   const { rows } = await pool.query(
     `SELECT c.id AS "categoryId",
             c.name AS "categoryName",
+            c.color AS "categoryColor",
             b.id AS "budgetId",
             b.amount AS "budget",
             COALESCE(SUM(t.amount), 0)::numeric(12, 2) AS "spent"

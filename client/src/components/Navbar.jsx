@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 import { DashboardIcon, ListIcon, LogoutIcon, TagIcon, TargetIcon, WalletIcon } from './Icons.jsx';
 
@@ -14,10 +14,10 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   return (
     <aside className="sidebar">
-      <div className="sidebar-brand">
+      <Link to="/" className="sidebar-brand" aria-label="SpendSave, go to dashboard">
         <span className="logo"><WalletIcon size={20} /></span>
         <span>SpendSave</span>
-      </div>
+      </Link>
 
       <nav className="sidebar-nav" aria-label="Main">
         {LINKS.map(({ to, label, icon: Icon, end }) => (

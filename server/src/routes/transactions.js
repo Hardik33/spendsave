@@ -7,7 +7,7 @@ const router = express.Router();
 
 const SELECT_TRANSACTION = `
   SELECT t.id, t.type, t.amount, t.date, t.note,
-         t.category_id AS "categoryId", c.name AS "categoryName"
+         t.category_id AS "categoryId", c.name AS "categoryName", c.color AS "categoryColor"
     FROM transactions t
     JOIN categories c ON c.id = t.category_id`;
 
@@ -41,7 +41,7 @@ async function getTransaction(userId, id) {
 
 // GET /api/transactions?limit=50
 router.get('/', async (req, res) => {
-  const limit = Math.min(Math.max(Number(req.query.limit) || 500, 1), 1000);
+  const limit = Math.min(Math.max(Number(req.query.limit) || 1000, 1), 1000);
   const { rows } = await pool.query(
     `${SELECT_TRANSACTION}
       WHERE t.user_id = $1

@@ -22,7 +22,8 @@ router.get('/', async (req, res) => {
   const { income, expenses } = totals.rows[0];
 
   const recent = await pool.query(
-    `SELECT t.id, t.type, t.amount, t.date, t.note, c.name AS "categoryName"
+    `SELECT t.id, t.type, t.amount, t.date, t.note,
+            c.name AS "categoryName", c.color AS "categoryColor"
        FROM transactions t
        JOIN categories c ON c.id = t.category_id
       WHERE t.user_id = $1

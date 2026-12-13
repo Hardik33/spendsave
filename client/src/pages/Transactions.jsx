@@ -1,9 +1,13 @@
 // US4 Add a transaction, US5 Edit or delete a transaction
 import { useEffect, useState } from 'react';
 import { api, formatMoney, todayString } from '../api.js';
+import { useTransactionDraft } from '../TransactionDraftContext.jsx';
+import BudgetWarningCard from '../components/BudgetWarningCard.jsx';
 import CategoryBadge from '../components/CategoryBadge.jsx';
 import Loading from '../components/Loading.jsx';
 import { EditIcon, TrashIcon } from '../components/Icons.jsx';
+
+const WARNING_POPUP_MS = 5000;
 
 function emptyForm(categories) {
   return {
@@ -16,13 +20,15 @@ function emptyForm(categories) {
 }
 
 export default function Transactions() {
+  const { draft, setDraft } = useTransactionDraft();
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [form, setForm] = useState(emptyForm([]));
-  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(draft?.form ?? emptyForm([]));
+  const [editingId, setEditingId] = useState(draft?.editingId ?? null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const [warning, setWarning] = useState(null);
 
   async function load() {
     const [txs, cats] = await Promise.all([api('/transactions'), api('/categories')]);
@@ -33,24 +39,55 @@ export default function Transactions() {
 
   useEffect(() => {
     load()
-      .then((cats) => setForm(emptyForm(cats)))
+      .then((cats) => {
+        if (!draft) {
+          setForm(emptyForm(cats));
+        } else if (!cats.some((c) => c.id === Number(draft.form.categoryId))) {
+          // The draft's category was removed, so move it to "Other" like saved transactions
+          const other = cats.find((c) => c.name.toLowerCase() === 'other') ?? cats[0];
+          setForm({ ...draft.form, categoryId: other?.id ?? '' });
+        }
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
 
+  // Hide the budget warning pop-up after a few seconds
+  useEffect(() => {
+    if (!warning) return undefined;
+    const timer = setTimeout(() => setWarning(null), WARNING_POPUP_MS);
+    return () => clearTimeout(timer);
+  }, [warning]);
+
   function update(field, value) {
-    setForm((f) => ({ ...f, [field]: value }));
+    const next = { ...form, [field]: value };
+    setForm(next);
+    setDraft({ form: next, editingId });
+  }
+
+  // After saving an expense, warn if its category is at 80% or more of this month's budget
+  async function checkBudget({ type, date, categoryId }) {
+    if (type !== 'expense') return;
+    try {
+      const { month, categories: budgets } = await api('/budgets');
+      if (!date.startsWith(month)) return;
+      setWarning(budgets.find((b) => b.categoryId === categoryId && b.warning) ?? null);
+    } catch {
+      // The transaction was saved, so a failed budget check isn't shown as an error
+    }
   }
 
   function startEdit(t) {
-    setEditingId(t.id);
-    setForm({
+    const next = {
       type: t.type,
       amount: String(t.amount),
       date: t.date,
       categoryId: t.categoryId,
       note: t.note || '',
-    });
+    };
+    setEditingId(t.id);
+    setForm(next);
+    setDraft({ form: next, editingId: t.id });
     setError('');
     setMessage('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -59,26 +96,29 @@ export default function Transactions() {
   function cancelEdit() {
     setEditingId(null);
     setForm(emptyForm(categories));
+    setDraft(null);
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
-    setMessage('');
+    // Old messages stay until the result is in, so the page doesn't jump
+    setWarning(null);
     const body = { ...form, amount: Number(form.amount), categoryId: Number(form.categoryId) };
     try {
       if (editingId) {
         await api(`/transactions/${editingId}`, { method: 'PUT', body });
-        setMessage('Transaction updated.');
       } else {
         await api('/transactions', { method: 'POST', body });
-        setMessage('Transaction added.');
       }
       setEditingId(null);
-      // Keep the same type, date and category so several entries can be added quickly.
+      setDraft(null);
+      // Keep the same type, date and category so several entries can be added quickly
       setForm((f) => ({ ...f, amount: '', note: '' }));
-      await load();
+      await Promise.all([load(), checkBudget(body)]);
+      setError('');
+      setMessage(editingId ? 'Transaction updated.' : 'Transaction added.');
     } catch (err) {
+      setMessage('');
       setError(err.message);
     }
   }
@@ -86,14 +126,14 @@ export default function Transactions() {
   async function handleDelete(t) {
     const label = `${t.type} of ${formatMoney(t.amount)} on ${t.date}`;
     if (!window.confirm(`Delete this ${label}?`)) return;
-    setError('');
-    setMessage('');
     try {
       await api(`/transactions/${t.id}`, { method: 'DELETE' });
       if (editingId === t.id) cancelEdit();
-      setMessage('Transaction deleted.');
       await load();
+      setError('');
+      setMessage('Transaction deleted.');
     } catch (err) {
+      setMessage('');
       setError(err.message);
     }
   }
@@ -108,6 +148,10 @@ export default function Transactions() {
           <h1>Transactions</h1>
         </div>
       </header>
+
+      <div className="toast-area" role="status">
+        {warning && <BudgetWarningCard warning={warning} onDismiss={() => setWarning(null)} />}
+      </div>
 
       <div className="two-col">
         <form className="panel form-panel" onSubmit={handleSubmit}>
@@ -217,7 +261,7 @@ export default function Transactions() {
             <ul className="tx-list">
               {transactions.map((t) => (
                 <li key={t.id} className={editingId === t.id ? 'editing' : ''}>
-                  <CategoryBadge name={t.categoryName} />
+                  <CategoryBadge name={t.categoryName} color={t.categoryColor} />
                   <div className="tx-main">
                     <strong>{t.note || t.categoryName}</strong>
                     <span className="muted small">{t.categoryName} · {t.date}</span>

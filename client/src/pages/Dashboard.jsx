@@ -1,12 +1,14 @@
-// US10 Monthly balance, US12 Recent transactions, US8 Budget warnings
+// US10 Monthly balance, US11 Spending chart, US12 Recent transactions, US8 Budget warnings
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, formatMoney, monthLabel } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
+import BudgetWarningCard from '../components/BudgetWarningCard.jsx';
 import CategoryBadge from '../components/CategoryBadge.jsx';
 import Loading from '../components/Loading.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
-import { AlertIcon, ArrowDownIcon, ArrowUpIcon, PlusIcon } from '../components/Icons.jsx';
+import SpendingChart from '../components/SpendingChart.jsx';
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from '../components/Icons.jsx';
 
 function greeting() {
   const h = new Date().getHours();
@@ -18,19 +20,14 @@ function greeting() {
 export default function Dashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
-  const [budgets, setBudgets] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [error, setError] = useState('');
 
   useEffect(() => {
     Promise.all([api('/dashboard'), api('/budgets')])
       .then(([dash, budgetData]) => {
         setData(dash);
-        // Categories with a budget, the most used first
-        setBudgets(
-          budgetData.categories
-            .filter((c) => c.budget)
-            .sort((a, b) => b.percent - a.percent)
-        );
+        setCategories(budgetData.categories);
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -39,6 +36,8 @@ export default function Dashboard() {
   if (!data) return <Loading />;
 
   const name = user?.email?.split('@')[0];
+  // Categories with a budget, the most used first
+  const budgets = categories.filter((c) => c.budget).sort((a, b) => b.percent - a.percent);
 
   return (
     <>
@@ -75,22 +74,14 @@ export default function Dashboard() {
 
       {data.warnings.length > 0 && (
         <section className="warning-list" aria-label="Budget warnings">
-          {data.warnings.map((w) => (
-            <Link to="/budgets" key={w.categoryId} className={`warning-card ${w.over ? 'over' : ''}`}>
-              <AlertIcon size={20} />
-              <div>
-                <strong>
-                  {w.over ? `Over your ${w.categoryName} budget` : `${w.percent}% of ${w.categoryName} budget used`}
-                </strong>
-                <span>{formatMoney(w.spent)} of {formatMoney(w.budget)}</span>
-              </div>
-            </Link>
-          ))}
+          {data.warnings.map((w) => <BudgetWarningCard key={w.categoryId} warning={w} />)}
         </section>
       )}
 
       <div className="dash-grid">
-      <section className="panel">
+      <SpendingChart categories={categories} total={data.expenses} />
+
+      <section className="panel dash-recent">
         <div className="panel-header">
           <h2>Recent transactions</h2>
           <Link to="/transactions" className="link">See all</Link>
@@ -104,7 +95,7 @@ export default function Dashboard() {
           <ul className="tx-list">
             {data.recentTransactions.map((t) => (
               <li key={t.id}>
-                <CategoryBadge name={t.categoryName} />
+                <CategoryBadge name={t.categoryName} color={t.categoryColor} />
                 <div className="tx-main">
                   <strong>{t.note || t.categoryName}</strong>
                   <span className="muted small">{t.categoryName} · {t.date}</span>
@@ -135,8 +126,8 @@ export default function Dashboard() {
               <li key={b.categoryId}>
                 <div className="mini-budget-top">
                   <span className="mini-budget-name">
-                    <CategoryBadge name={b.categoryName} size={28} />
-                    {b.categoryName}
+                    <CategoryBadge name={b.categoryName} color={b.categoryColor} size={28} />
+                    <span>{b.categoryName}</span>
                   </span>
                   <span className="small muted">
                     {formatMoney(b.spent)} / {formatMoney(b.budget)}

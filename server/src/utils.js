@@ -1,7 +1,18 @@
 // Shared helpers for validation and month handling.
 
-const DEFAULT_CATEGORIES = ['Food', 'Transportation', 'Entertainment', 'Tuition', 'Income', 'Other'];
+const DEFAULT_CATEGORIES = [
+  { name: 'Food', color: 'orange' },
+  { name: 'Transportation', color: 'blue' },
+  { name: 'Entertainment', color: 'purple' },
+  { name: 'Tuition', color: 'red' },
+  { name: 'Income', color: 'green' },
+  { name: 'Other', color: 'grey' },
+];
 const OTHER_CATEGORY = 'Other';
+
+// Colours a user can pick, grey is kept for "Other"
+const CATEGORY_COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
+const OTHER_COLOR = 'grey';
 
 // Error with an HTTP status, caught by the error handler in index.js.
 class HttpError extends Error {
@@ -58,6 +69,13 @@ function parseName(value) {
   return name;
 }
 
+function parseColor(value) {
+  if (!CATEGORY_COLORS.includes(value)) {
+    throw new HttpError(400, 'Please choose one of the category colours.');
+  }
+  return value;
+}
+
 function parseId(value) {
   const id = Number(value);
   if (!Number.isInteger(id) || id <= 0) throw new HttpError(404, 'Not found.');
@@ -67,10 +85,12 @@ function parseId(value) {
 module.exports = {
   DEFAULT_CATEGORIES,
   OTHER_CATEGORY,
+  OTHER_COLOR,
   HttpError,
   parseAmount,
   parseDate,
   monthStart,
   parseName,
+  parseColor,
   parseId,
 };

@@ -103,6 +103,12 @@ export const WalletIcon = (p) => (
   </Svg>
 );
 
+export const CloseIcon = (p) => (
+  <Svg {...p}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </Svg>
+);
+
 export const CheckIcon = (p) => (
   <Svg {...p}>
     <path d="m5 12 5 5L20 7" />

@@ -52,6 +52,31 @@ CREATE TABLE IF NOT EXISTS transactions (
 CREATE INDEX IF NOT EXISTS transactions_user_date_idx
   ON transactions (user_id, date DESC);
 
+-- US9 Savings goals. Money added to a goal is kept apart from income and expenses.
+-- "schedule" is how often the user plans to save: every week or every month.
+CREATE TABLE IF NOT EXISTS goals (
+  id            SERIAL PRIMARY KEY,
+  user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name          TEXT NOT NULL,
+  target_amount NUMERIC(12, 2) NOT NULL CHECK (target_amount > 0),
+  start_date    DATE NOT NULL,
+  target_date   DATE NOT NULL CHECK (target_date > start_date),
+  schedule      TEXT NOT NULL CHECK (schedule IN ('week', 'month')),
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Each time money is added to a goal
+CREATE TABLE IF NOT EXISTS goal_contributions (
+  id         SERIAL PRIMARY KEY,
+  goal_id    INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+  amount     NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+  date       DATE NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS goal_contributions_goal_idx
+  ON goal_contributions (goal_id);
+
 -- One budget per category per month. "month" is always the first day of the month,
 -- so budgets reset naturally when a new month starts.
 CREATE TABLE IF NOT EXISTS budgets (

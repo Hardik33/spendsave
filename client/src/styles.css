@@ -567,3 +567,14 @@ a.sidebar-user:hover { background: rgba(255, 255, 255, 0.06); }
   .sidebar-nav a span, .sidebar-logout span { font-size: 0.66rem; }
   .profile-logout .btn { width: 100%; }
 }
+
+/* ---------- Phone tab bar: five tabs only ---------- */
+@media (max-width: 720px) {
+  /* Transactions (reached from the dashboard) and Log out (on the Profile page) stay on laptops only */
+  .sidebar .desktop-only,
+  .sidebar .sidebar-footer { display: none !important; }
+  .sidebar .sidebar-nav a span { font-size: 0.7rem; }
+}
+@media (max-width: 360px) {
+  .sidebar .sidebar-nav a span { font-size: 0.625rem; }
+}

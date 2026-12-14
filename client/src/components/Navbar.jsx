@@ -6,7 +6,8 @@ import {
 
 const LINKS = [
   { to: '/', label: 'Dashboard', icon: DashboardIcon, end: true },
-  { to: '/transactions', label: 'Transactions', icon: ListIcon },
+  // Hidden in the phone tab bar to keep it uncluttered; reached from the dashboard there
+  { to: '/transactions', label: 'Transactions', icon: ListIcon, desktopOnly: true },
   { to: '/budgets', label: 'Budgets', icon: TargetIcon },
   { to: '/goals', label: 'Goals', icon: PiggyBankIcon },
   { to: '/categories', label: 'Categories', icon: TagIcon },
@@ -14,6 +15,8 @@ const LINKS = [
 ];
 
 // Sidebar on laptops, bottom tab bar on phones.
+// On phones, Transactions and Log out are hidden from the bar: the dashboard links to
+// Transactions, and Log out is on the Profile page.
 export default function Navbar() {
   const { user, logout } = useAuth();
   return (
@@ -24,8 +27,8 @@ export default function Navbar() {
       </Link>
 
       <nav className="sidebar-nav" aria-label="Main">
-        {LINKS.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end}>
+        {LINKS.map(({ to, label, icon: Icon, end, desktopOnly }) => (
+          <NavLink key={to} to={to} end={end} className={desktopOnly ? 'desktop-only' : undefined}>
             <Icon />
             <span>{label}</span>
           </NavLink>

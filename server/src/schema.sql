@@ -59,3 +59,14 @@ CREATE TABLE IF NOT EXISTS budgets (
   amount      NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
   UNIQUE (user_id, category_id, month)
 );
+
+-- US3 Password reset links. Only a hash of the link's token is stored.
+-- A link expires after one hour and can be used once.
+CREATE TABLE IF NOT EXISTS password_resets (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at    TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

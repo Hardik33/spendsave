@@ -1,48 +1,109 @@
-// US4 Add a transaction, US5 Edit or delete a transaction
+// US4 Add a transaction, US5 Edit or delete a transaction,
+// US13 Filter transactions, US14 Export to CSV
 import { useEffect, useState } from 'react';
-import { api, formatMoney, todayString } from '../api.js';
+import { api, apiDownload, formatMoney, queryString, todayString } from '../api.js';
 import { useTransactionDraft } from '../TransactionDraftContext.jsx';
 import BudgetWarningCard from '../components/BudgetWarningCard.jsx';
 import CategoryBadge from '../components/CategoryBadge.jsx';
 import Loading from '../components/Loading.jsx';
-import { EditIcon, TrashIcon } from '../components/Icons.jsx';
+import { DownloadIcon, EditIcon, TrashIcon } from '../components/Icons.jsx';
 
 const WARNING_POPUP_MS = 5000;
+const NO_FILTERS = { from: '', to: '', categoryId: '' };
 
-function emptyForm(categories) {
+// A new transaction starts with no category, so the user always picks one
+// (before, the first category alphabetically was pre-selected and easy to miss).
+function emptyForm() {
   return {
     type: 'expense',
     amount: '',
     date: todayString(),
-    categoryId: categories[0]?.id ?? '',
+    categoryId: '',
     note: '',
   };
+}
+
+function findCategory(categories, name) {
+  return categories.find((c) => c.name.toLowerCase() === name);
 }
 
 export default function Transactions() {
   const { draft, setDraft } = useTransactionDraft();
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [form, setForm] = useState(draft?.form ?? emptyForm([]));
+  const [form, setForm] = useState(draft?.form ?? emptyForm());
   const [editingId, setEditingId] = useState(draft?.editingId ?? null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [warning, setWarning] = useState(null);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [filterError, setFilterError] = useState('');
+  const [exporting, setExporting] = useState(false);
 
-  async function load() {
-    const [txs, cats] = await Promise.all([api('/transactions'), api('/categories')]);
+  const filtersActive = Boolean(filters.from || filters.to || filters.categoryId);
+
+  // Loads the history with the current filters, plus the category list.
+  async function load(activeFilters = filters) {
+    const [txs, cats] = await Promise.all([
+      api(`/transactions${queryString(activeFilters)}`),
+      api('/categories'),
+    ]);
     setTransactions(txs);
     setCategories(cats);
     return cats;
   }
 
+  async function changeFilter(field, value) {
+    const next = { ...filters, [field]: value };
+    setFilters(next);
+    if (next.from && next.to && next.from > next.to) {
+      setFilterError('The "From" date must be on or before the "To" date.');
+      return;
+    }
+    setFilterError('');
+    try {
+      await load(next);
+    } catch (err) {
+      setFilterError(err.message);
+    }
+  }
+
+  async function clearFilters() {
+    setFilters(NO_FILTERS);
+    setFilterError('');
+    try {
+      await load(NO_FILTERS);
+    } catch (err) {
+      setFilterError(err.message);
+    }
+  }
+
+  // Exports the transactions that match the current filters (all of them if none are set).
+  async function handleExport() {
+    setExporting(true);
+    setFilterError('');
+    try {
+      await apiDownload(`/transactions/export${queryString(filters)}`);
+    } catch (err) {
+      setFilterError(err.message);
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  const totalIn = transactions.filter((t) => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+  const totalOut = transactions.filter((t) => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+
   useEffect(() => {
     load()
       .then((cats) => {
         if (!draft) {
-          setForm(emptyForm(cats));
-        } else if (!cats.some((c) => c.id === Number(draft.form.categoryId))) {
+          setForm(emptyForm());
+        } else if (
+          draft.form.categoryId !== '' &&
+          !cats.some((c) => c.id === Number(draft.form.categoryId))
+        ) {
           // The draft's category was removed, so move it to "Other" like saved transactions
           const other = cats.find((c) => c.name.toLowerCase() === 'other') ?? cats[0];
           setForm({ ...draft.form, categoryId: other?.id ?? '' });
@@ -61,6 +122,12 @@ export default function Transactions() {
 
   function update(field, value) {
     const next = { ...form, [field]: value };
+    // Switching to Income picks the Income category; switching back clears it
+    if (field === 'type') {
+      const income = findCategory(categories, 'income');
+      if (value === 'income' && next.categoryId === '' && income) next.categoryId = income.id;
+      if (value === 'expense' && income && Number(next.categoryId) === income.id) next.categoryId = '';
+    }
     setForm(next);
     setDraft({ form: next, editingId });
   }
@@ -95,7 +162,7 @@ export default function Transactions() {
 
   function cancelEdit() {
     setEditingId(null);
-    setForm(emptyForm(categories));
+    setForm(emptyForm());
     setDraft(null);
   }
 
@@ -219,6 +286,7 @@ export default function Transactions() {
                 onChange={(e) => update('categoryId', e.target.value)}
                 required
               >
+                <option value="" disabled>Choose a category</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -250,12 +318,81 @@ export default function Transactions() {
         <section className="panel">
           <div className="panel-header">
             <h2>History</h2>
-            <span className="muted small">{transactions.length} total</span>
+            <button
+              type="button"
+              className="btn btn-light btn-sm"
+              onClick={handleExport}
+              disabled={exporting || transactions.length === 0}
+            >
+              <DownloadIcon size={16} /> {exporting ? 'Exporting…' : 'Export CSV'}
+            </button>
           </div>
+
+          <div className="filter-bar" role="search" aria-label="Filter transactions">
+            <div className="field">
+              <label htmlFor="filter-from">From</label>
+              <input
+                id="filter-from"
+                type="date"
+                value={filters.from}
+                max={filters.to || undefined}
+                onChange={(e) => changeFilter('from', e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="filter-to">To</label>
+              <input
+                id="filter-to"
+                type="date"
+                value={filters.to}
+                min={filters.from || undefined}
+                onChange={(e) => changeFilter('to', e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="filter-category">Category</label>
+              <select
+                id="filter-category"
+                value={filters.categoryId}
+                onChange={(e) => changeFilter('categoryId', e.target.value)}
+              >
+                <option value="">All categories</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            {filtersActive && (
+              <button type="button" className="btn btn-light btn-sm filter-clear" onClick={clearFilters}>
+                Clear
+              </button>
+            )}
+          </div>
+
+          {filterError && <p className="alert alert-error" role="alert">{filterError}</p>}
+
+          <p className="filter-summary small muted" aria-live="polite">
+            {transactions.length} {transactions.length === 1 ? 'transaction' : 'transactions'}
+            {filtersActive ? ' match' : ''}
+            {' · '}
+            <span className="income">In {formatMoney(totalIn)}</span>
+            {' · '}
+            <span className="expense">Out {formatMoney(totalOut)}</span>
+          </p>
+
           {transactions.length === 0 ? (
             <div className="empty">
-              <p><strong>Nothing here yet</strong></p>
-              <p className="muted">Transactions you add will show up here.</p>
+              {filtersActive ? (
+                <>
+                  <p><strong>No transactions match these filters</strong></p>
+                  <p className="muted">Try a wider date range or another category.</p>
+                </>
+              ) : (
+                <>
+                  <p><strong>Nothing here yet</strong></p>
+                  <p className="muted">Transactions you add will show up here.</p>
+                </>
+              )}
             </div>
           ) : (
             <ul className="tx-list">

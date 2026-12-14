@@ -24,6 +24,7 @@ app.use('/api/categories', requireAuth, require('./routes/categories'));
 app.use('/api/transactions', requireAuth, require('./routes/transactions'));
 app.use('/api/budgets', requireAuth, require('./routes/budgets'));
 app.use('/api/dashboard', requireAuth, require('./routes/dashboard'));
+app.use('/api/profile', requireAuth, require('./routes/profile'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 

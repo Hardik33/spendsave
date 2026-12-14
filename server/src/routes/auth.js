@@ -39,7 +39,7 @@ router.post('/register', async (req, res) => {
     // Passwords are hashed, never stored as plain text.
     const hash = await bcrypt.hash(password, 10);
     const { rows } = await client.query(
-      'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email',
+      'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email, name',
       [email, hash]
     );
     const user = rows[0];
@@ -67,19 +67,22 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   const { email, password } = parseCredentials(req.body);
   const { rows } = await pool.query(
-    'SELECT id, email, password_hash FROM users WHERE email = $1',
+    'SELECT id, email, name, password_hash FROM users WHERE email = $1',
     [email]
   );
   const user = rows[0];
   const ok = user && (await bcrypt.compare(password, user.password_hash));
   if (!ok) throw new HttpError(401, 'Email or password is incorrect.');
 
-  res.json({ token: makeToken(user.id), user: { id: user.id, email: user.email } });
+  res.json({ token: makeToken(user.id), user: { id: user.id, email: user.email, name: user.name } });
 });
 
 // GET /api/auth/me  - who is logged in
 router.get('/me', requireAuth, async (req, res) => {
-  const { rows } = await pool.query('SELECT id, email FROM users WHERE id = $1', [req.userId]);
+  const { rows } = await pool.query(
+    'SELECT id, email, name, created_at AS "createdAt" FROM users WHERE id = $1',
+    [req.userId]
+  );
   if (!rows[0]) throw new HttpError(401, 'Please log in.');
   res.json({ user: rows[0] });
 });

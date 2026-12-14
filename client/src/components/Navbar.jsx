@@ -1,12 +1,13 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
-import { DashboardIcon, ListIcon, LogoutIcon, TagIcon, TargetIcon, WalletIcon } from './Icons.jsx';
+import { DashboardIcon, ListIcon, LogoutIcon, TagIcon, TargetIcon, UserIcon, WalletIcon } from './Icons.jsx';
 
 const LINKS = [
   { to: '/', label: 'Dashboard', icon: DashboardIcon, end: true },
   { to: '/transactions', label: 'Transactions', icon: ListIcon },
   { to: '/budgets', label: 'Budgets', icon: TargetIcon },
   { to: '/categories', label: 'Categories', icon: TagIcon },
+  { to: '/profile', label: 'Profile', icon: UserIcon },
 ];
 
 // Sidebar on laptops, bottom tab bar on phones.
@@ -29,10 +30,13 @@ export default function Navbar() {
       </nav>
 
       <div className="sidebar-footer">
-        <div className="sidebar-user">
-          <span className="avatar">{user?.email?.[0]?.toUpperCase()}</span>
-          <span className="sidebar-email" title={user?.email}>{user?.email}</span>
-        </div>
+        <Link to="/profile" className="sidebar-user" title="Your profile">
+          <span className="avatar">{(user?.name || user?.email)?.[0]?.toUpperCase()}</span>
+          <span className="sidebar-who">
+            {user?.name && <span className="sidebar-name">{user.name}</span>}
+            <span className="sidebar-email">{user?.email}</span>
+          </span>
+        </Link>
         <button type="button" className="sidebar-logout" onClick={logout}>
           <LogoutIcon size={18} />
           <span>Log out</span>

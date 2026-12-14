@@ -17,6 +17,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 // Public routes
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/auth', require('./routes/passwordReset'));
 
 // Everything below needs a logged-in user
 app.use('/api/categories', requireAuth, require('./routes/categories'));

@@ -301,6 +301,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(5, 150, 105, 0.4
 .auth-card h2 { font-size: 1.6rem; margin-bottom: 0.2rem; }
 .auth-card > .muted { margin-bottom: 1.5rem; }
 .auth-card .btn-block { margin: 0.5rem 0 1rem; padding: 0.8rem; }
+.auth-card .btn-block + .btn-block { margin-top: -0.5rem; }
+.auth-help { margin-bottom: 0.75rem; }
+/* Password label with the "Forgot password?" link on the right */
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.label-row .link { font-size: 0.85rem; margin-bottom: 0.4rem; }
 
 /* ---------- Loading ---------- */
 .loading { display: grid; place-items: center; min-height: 50vh; }

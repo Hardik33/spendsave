@@ -62,6 +62,7 @@ We plan to split SpendSave into four main parts. Each part has a clear job, whic
 |---|---|
 | US1 | Create an account (starts with the default categories) |
 | US2 | Log in and log out |
+| US3 | Reset a forgotten password with a link sent by email |
 | US6 | Add, rename, recolour and remove categories (transactions in a removed category move to "Other") |
 | US4 | Add income or an expense with an amount, date, category and note |
 | US5 | Edit or delete a transaction |
@@ -81,11 +82,12 @@ spendsave/
 │       ├── db.js            database connection, runs schema.sql on start
 │       ├── schema.sql       tables: users, categories, transactions, budgets
 │       ├── budgetStatus.js  budget progress and the 80% warning
+│       ├── mailer.js        sends password reset emails (Nodemailer)
 │       ├── middleware/auth.js  checks the login token
-│       └── routes/          auth, categories, transactions, budgets, dashboard
+│       └── routes/          auth, passwordReset, categories, transactions, budgets, dashboard
 └── client/              React app (Vite)
     └── src/
-        ├── pages/           Login, Register, Dashboard, Transactions, Categories, Budgets
+        ├── pages/           Login, Register, ForgotPassword, ResetPassword, Dashboard, Transactions, Categories, Budgets
         └── components/      Navbar, ProgressBar, AuthForm
 ```
 
@@ -113,6 +115,8 @@ npm run dev
 ```
 The tables are created automatically the first time it starts. You should see `SpendSave API running on http://localhost:5001`.
 
+**Password reset emails (optional).** Without any setup, "Forgot password?" prints the reset link in this terminal instead of emailing it. To send real emails, fill in the `SMTP_` settings in `server/.env` (there is a Gmail example in `.env.example`) and restart the API.
+
 ### 3. Start the React app (terminal 2)
 ```bash
 cd client
@@ -129,6 +133,8 @@ All endpoints except register and login need the header `Authorization: Bearer <
 | POST | /api/auth/register | Create an account `{ email, password }` |
 | POST | /api/auth/login | Log in `{ email, password }` |
 | GET | /api/auth/me | The logged-in user |
+| POST | /api/auth/forgot-password | Email a password reset link `{ email }` |
+| POST | /api/auth/reset-password | Set a new password from the link `{ token, password }` |
 | GET / POST | /api/categories | List or add categories |
 | PUT / DELETE | /api/categories/:id | Rename, recolour or remove a category |
 | GET / POST | /api/transactions | List or add transactions |

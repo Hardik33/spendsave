@@ -122,10 +122,11 @@ export default function Transactions() {
 
   function update(field, value) {
     const next = { ...form, [field]: value };
-    // Switching to Income picks the Income category; switching back clears it
+    // Switching to Income always picks the Income category (it can still be changed);
+    // switching back to Expense clears it so an expense isn't saved as Income
     if (field === 'type') {
       const income = findCategory(categories, 'income');
-      if (value === 'income' && next.categoryId === '' && income) next.categoryId = income.id;
+      if (value === 'income' && income) next.categoryId = income.id;
       if (value === 'expense' && income && Number(next.categoryId) === income.id) next.categoryId = '';
     }
     setForm(next);

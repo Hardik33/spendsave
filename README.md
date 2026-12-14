@@ -68,6 +68,9 @@ We plan to split SpendSave into four main parts. Each part has a clear job, whic
 | US5 | Edit or delete a transaction |
 | US7 | Set a monthly budget for each category, with progress bars |
 | US8 | Warning when a category reaches 80% of its budget |
+| US9a | Create a savings goal with a target amount, a target date and a weekly or monthly plan |
+| US9b | Add money toward a goal, with a history of what was added |
+| US9c | Each goal's progress, timeline of checkpoints and on-track status, also on the dashboard ([how it works](docs/US9-savings-goals.md)) |
 | US10 | Dashboard: this month's income, expenses and balance |
 | US11 | Dashboard: chart of this month's spending by category |
 | US12 | Dashboard: the 5 most recent transactions |
@@ -83,14 +86,15 @@ spendsave/
 │   └── src/
 │       ├── index.js         starts the server, registers routes
 │       ├── db.js            database connection, runs schema.sql on start
-│       ├── schema.sql       tables: users, categories, transactions, budgets
+│       ├── schema.sql       tables: users, categories, transactions, goals, budgets
+│       ├── goalStatus.js    savings goal checkpoints and on-track status
 │       ├── budgetStatus.js  budget progress and the 80% warning
 │       ├── mailer.js        sends password reset emails (Nodemailer)
 │       ├── middleware/auth.js  checks the login token
-│       └── routes/          auth, passwordReset, categories, transactions, budgets, dashboard
+│       └── routes/          auth, passwordReset, categories, transactions, budgets, goals, dashboard
 └── client/              React app (Vite)
     └── src/
-        ├── pages/           Login, Register, ForgotPassword, ResetPassword, Dashboard, Transactions, Categories, Budgets
+        ├── pages/           Login, Register, ForgotPassword, ResetPassword, Dashboard, Transactions, Categories, Budgets, Goals
         └── components/      Navbar, ProgressBar, AuthForm
 ```
 
@@ -146,6 +150,10 @@ All endpoints except register and login need the header `Authorization: Bearer <
 | GET | /api/budgets?month=YYYY-MM | Budgets with amount spent and warnings |
 | PUT | /api/budgets | Set a budget `{ categoryId, amount }` |
 | DELETE | /api/budgets/:id | Clear a budget |
+| GET / POST | /api/goals | Goals with progress and status, or add one `{ name, targetAmount, targetDate, schedule }` |
+| PUT / DELETE | /api/goals/:id | Edit or delete a goal |
+| POST | /api/goals/:id/contributions | Add money to a goal `{ amount }` |
+| DELETE | /api/goals/:id/contributions/:contributionId | Remove money added by mistake |
 | GET | /api/dashboard | Balance, recent transactions and warnings |
 | PUT | /api/profile | Change your name and email `{ name, email }` |
 | PUT | /api/profile/password | Change your password `{ currentPassword, newPassword }` |

@@ -1,4 +1,5 @@
-// US10 Monthly balance, US11 Spending chart, US12 Recent transactions, US8 Budget warnings
+// US10 Monthly balance, US11 Spending chart, US12 Recent transactions, US8 Budget warnings,
+// US9c Savings goals
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, formatMoney, monthLabel } from '../api.js';
@@ -8,6 +9,7 @@ import CategoryBadge from '../components/CategoryBadge.jsx';
 import Loading from '../components/Loading.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
 import SpendingChart from '../components/SpendingChart.jsx';
+import SavingsPanel from '../components/SavingsPanel.jsx';
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from '../components/Icons.jsx';
 
 function greeting() {
@@ -78,9 +80,9 @@ export default function Dashboard() {
         </section>
       )}
 
+      {/* Recent transactions and savings on the left, the chart and budgets on the right */}
       <div className="dash-grid">
-      <SpendingChart categories={categories} total={data.expenses} />
-
+      <div className="dash-col dash-col-main">
       <section className="panel dash-recent">
         <div className="panel-header">
           <h2>Recent transactions</h2>
@@ -108,6 +110,11 @@ export default function Dashboard() {
           </ul>
         )}
       </section>
+      <SavingsPanel />
+      </div>
+
+      <div className="dash-col dash-col-side">
+      <SpendingChart categories={categories} total={data.expenses} />
 
       <section className="panel">
         <div className="panel-header">
@@ -139,6 +146,7 @@ export default function Dashboard() {
           </ul>
         )}
       </section>
+      </div>
       </div>
     </>
   );

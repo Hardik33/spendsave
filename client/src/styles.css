@@ -265,6 +265,70 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(5, 150, 105, 0.4
 .progress-fill.warn { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
 .progress-fill.over { background: linear-gradient(90deg, #f87171, #dc2626); }
 
+/* ---------- Savings goals (US9) ---------- */
+.goal-intro { margin: -0.5rem 0 1.1rem; line-height: 1.5; }
+.label-text { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; }
+.goal-list { min-width: 0; }
+.goal-card { display: flex; flex-direction: column; gap: 0.9rem; }
+.goal-card.editing { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
+.goal-head { display: flex; align-items: center; gap: 0.85rem; }
+.goal-badge { background: var(--primary-soft); color: var(--primary-dark); }
+.goal-amounts { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin-bottom: -0.4rem; }
+.goal-percent { font-weight: 700; color: var(--primary-dark); font-variant-numeric: tabular-nums; }
+.goal-advice { padding: 0.65rem 0.85rem; border-radius: 10px; background: var(--primary-soft); color: var(--primary-dark); }
+.goal-advice.behind { background: var(--warn-soft); color: var(--warn); }
+.goal-advice.overdue { background: var(--danger-soft); color: var(--expense); }
+.goal-add { display: flex; gap: 0.5rem; }
+.goal-add .money-input { max-width: 220px; }
+.goal-add input { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.goal-card .alert { margin: -0.4rem 0 0; }
+.goal-history { border-top: 1px solid var(--border); padding-top: 0.75rem; }
+.goal-history summary { cursor: pointer; font-weight: 600; color: var(--muted); width: fit-content; }
+.goal-history ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.goal-history li { display: flex; align-items: center; gap: 0.75rem; padding: 0.15rem 0; }
+.goal-history li > :first-child { flex: 1; }
+.goal-mini-bottom { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.4rem; font-variant-numeric: tabular-nums; }
+
+/* Goal timeline: dots for each weekly or monthly checkpoint, filled up to today */
+.timeline-head { display: flex; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.65rem; }
+.timeline { position: relative; height: 20px; margin: 0 9px; }
+.timeline-track {
+  position: absolute; left: 0; right: 0; top: 50%; height: 4px; transform: translateY(-50%);
+  background: #eef1f5; border-radius: 999px; overflow: hidden;
+}
+.timeline-fill { height: 100%; background: linear-gradient(90deg, #10b981, #059669); border-radius: 999px; }
+.timeline-dot {
+  position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: #fff; border: 2px solid #a7f3d0;
+}
+.timeline-dot.passed { background: var(--primary); border-color: #fff; box-shadow: 0 0 0 1.5px var(--primary); }
+.timeline-dot.current {
+  width: 18px; height: 18px; border: 4px solid var(--primary);
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.18);
+}
+.timeline.dense .timeline-dot { width: 8px; height: 8px; border-width: 1.5px; }
+.timeline.dense .timeline-dot.current { width: 13px; height: 13px; border-width: 3px; }
+.timeline-labels { position: relative; height: 1.1rem; margin-top: 0.4rem; font-size: 0.75rem; color: var(--muted); }
+.timeline-labels span { position: absolute; top: 0; white-space: nowrap; }
+.timeline-start { left: 0; }
+.timeline-end { right: 0; }
+.timeline-next { transform: translateX(-50%); color: var(--primary-dark); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .goal-head { flex-wrap: wrap; }
+  .goal-head .tx-main { flex-basis: calc(100% - 60px); }
+  .goal-add .money-input { max-width: none; }
+  .timeline-next { display: none; }
+  /* Room for the Goals tab: tabs share the bar's width instead of each taking a fixed width */
+  .sidebar .sidebar-nav a, .sidebar .sidebar-logout { min-width: 0; padding-left: 0; padding-right: 0; }
+  .sidebar .sidebar-nav a { flex: 1 1 auto; }
+  .sidebar .sidebar-logout { padding-left: 0.4rem; }
+  .sidebar .sidebar-nav a span, .sidebar .sidebar-logout span { font-size: 0.625rem; }
+}
+@media (max-width: 360px) {
+  .sidebar .sidebar-nav a span, .sidebar .sidebar-logout span { font-size: 0.5625rem; }
+}
+
 /* ---------- Categories ---------- */
 .add-bar { display: flex; gap: 0.75rem; }
 .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 0 1.25rem; }
@@ -418,21 +482,24 @@ body { overflow-x: hidden; }
 
 /* ---------- Wide screens ---------- */
 .dash-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-.dash-grid > .panel { margin-bottom: 0; }
+.dash-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-content: start; min-width: 0; }
+.dash-col > .panel { margin-bottom: 0; }
 /* Same side padding as the cards below, the pop-up keeps its own */
 .warning-list .warning-card { padding-left: 1.4rem; padding-right: 1.4rem; }
 /* Cancels the row padding so icons line up with the card headings */
 .dash-grid .tx-list { margin: 0 -0.5rem; }
 @media (max-width: 720px) {
   /* Same side padding as the balance card, minus the 1px border */
-  .dash-grid > .panel, .warning-list .warning-card { padding-left: calc(1.25rem - 1px); padding-right: calc(1.25rem - 1px); }
+  .dash-col > .panel, .warning-list .warning-card { padding-left: calc(1.25rem - 1px); padding-right: calc(1.25rem - 1px); }
   .dash-grid .tx-list { margin: 0 -0.25rem; }
 }
-/* Recent transactions fill the left column, the chart and budgets stack on the right */
-@media (min-width: 1101px) {
-  .dash-grid { grid-template-rows: auto 1fr; }
-  .dash-grid > .panel { grid-column: 2; }
-  .dash-grid > .dash-recent { grid-column: 1; grid-row: 1 / span 2; }
+/* One column on smaller screens: chart, recent transactions, savings, then budgets */
+@media (max-width: 1100px) {
+  .dash-col { display: contents; }
+  .dash-col-side > :first-child { order: 1; }
+  .dash-recent { order: 2; }
+  .dash-savings { order: 3; }
+  .dash-col-side > :last-child { order: 4; }
 }
 .mini-budgets { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 .mini-budget-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; }

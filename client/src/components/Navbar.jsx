@@ -1,11 +1,14 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
-import { DashboardIcon, ListIcon, LogoutIcon, TagIcon, TargetIcon, UserIcon, WalletIcon } from './Icons.jsx';
+import {
+  DashboardIcon, ListIcon, LogoutIcon, PiggyBankIcon, TagIcon, TargetIcon, UserIcon, WalletIcon,
+} from './Icons.jsx';
 
 const LINKS = [
   { to: '/', label: 'Dashboard', icon: DashboardIcon, end: true },
   { to: '/transactions', label: 'Transactions', icon: ListIcon },
   { to: '/budgets', label: 'Budgets', icon: TargetIcon },
+  { to: '/goals', label: 'Goals', icon: PiggyBankIcon },
   { to: '/categories', label: 'Categories', icon: TagIcon },
   { to: '/profile', label: 'Profile', icon: UserIcon },
 ];

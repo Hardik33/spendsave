@@ -23,6 +23,7 @@ app.use('/api/auth', require('./routes/passwordReset'));
 app.use('/api/categories', requireAuth, require('./routes/categories'));
 app.use('/api/transactions', requireAuth, require('./routes/transactions'));
 app.use('/api/budgets', requireAuth, require('./routes/budgets'));
+app.use('/api/goals', requireAuth, require('./routes/goals'));
 app.use('/api/dashboard', requireAuth, require('./routes/dashboard'));
 app.use('/api/profile', requireAuth, require('./routes/profile'));
 

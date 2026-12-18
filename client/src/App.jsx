@@ -13,6 +13,7 @@ import Goals from './pages/Goals.jsx';
 import Budgets from './pages/Budgets.jsx';
 import Profile from './pages/Profile.jsx';
 import Recurring from './pages/Recurring.jsx';
+import Planner from './pages/Planner.jsx';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -48,6 +49,7 @@ export default function App() {
       <Route path="/budgets" element={<RequireAuth><Budgets /></RequireAuth>} />
       <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
       <Route path="/recurring" element={<RequireAuth><Recurring /></RequireAuth>} />
+      <Route path="/planner" element={<RequireAuth><Planner /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

@@ -77,6 +77,11 @@ We plan to split SpendSave into four main parts. Each part has a clear job, whic
 | US13 | Filter transactions by date range and category, with totals for the results |
 | US14 | Export transactions (all or filtered) to a CSV file that opens in Excel |
 | US21 | Profile page: change your name, email and password |
+| US15 | Recurring transactions (rent, bills, paycheques) added automatically each week or month |
+| US16 | Semester planner: split an OSAP payment or other lump sum across the months of a semester |
+| US17 | Semester planner: compare planned and actual spending for each month |
+| US18 | Delete your account and all your data |
+| US20 | Look back at the dashboard and budgets for earlier months |
 
 ### Project structure
 ```
@@ -154,9 +159,14 @@ All endpoints except register and login need the header `Authorization: Bearer <
 | PUT / DELETE | /api/goals/:id | Edit or delete a goal |
 | POST | /api/goals/:id/contributions | Add money to a goal `{ amount }` |
 | DELETE | /api/goals/:id/contributions/:contributionId | Remove money added by mistake |
-| GET | /api/dashboard | Balance, recent transactions and warnings |
+| GET | /api/dashboard?month=YYYY-MM | Balance, recent transactions and warnings for a month |
 | PUT | /api/profile | Change your name and email `{ name, email }` |
 | PUT | /api/profile/password | Change your password `{ currentPassword, newPassword }` |
+| DELETE | /api/profile | Delete your account and all its data `{ password }` |
+| GET / POST | /api/recurring | List or add recurring transactions `{ type, amount, categoryId, note, frequency, startDate }` |
+| PUT / DELETE | /api/recurring/:id | Pause or resume `{ paused }`, or stop a recurring transaction |
+| GET / POST | /api/planner | List or create semester plans `{ name, amount, startDate, endDate }` |
+| GET / PUT / DELETE | /api/planner/:id | A plan with its month-by-month breakdown; edit or delete it |
 
 ### Working on the code
 Follow the team agreement: create a branch for each task, open a pull request, and get one approval before merging into `main`.

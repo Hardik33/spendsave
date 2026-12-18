@@ -12,6 +12,7 @@ const LINKS = [
   { to: '/recurring', label: 'Recurring', icon: RepeatIcon, desktopOnly: true },
   { to: '/budgets', label: 'Budgets', icon: TargetIcon },
   { to: '/goals', label: 'Goals', icon: PiggyBankIcon },
+  { to: '/planner', label: 'Planner', icon: CalendarIcon },
   { to: '/categories', label: 'Categories', icon: TagIcon, desktopOnly: true },
   { to: '/profile', label: 'Profile', icon: UserIcon },
 ];

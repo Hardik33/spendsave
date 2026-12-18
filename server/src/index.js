@@ -25,6 +25,7 @@ app.use('/api/categories', requireAuth, require('./routes/categories'));
 app.use('/api/transactions', requireAuth, withRecurring, require('./routes/transactions'));
 app.use('/api/budgets', requireAuth, withRecurring, require('./routes/budgets'));
 app.use('/api/recurring', requireAuth, require('./routes/recurring'));
+app.use('/api/planner', requireAuth, withRecurring, require('./routes/planner'));
 app.use('/api/goals', requireAuth, require('./routes/goals'));
 app.use('/api/dashboard', requireAuth, withRecurring, require('./routes/dashboard'));
 app.use('/api/profile', requireAuth, require('./routes/profile'));

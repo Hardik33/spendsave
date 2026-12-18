@@ -120,3 +120,16 @@ CREATE TABLE IF NOT EXISTS recurring_transactions (
 -- Transactions created by a recurring rule remember it (kept if the rule is deleted)
 ALTER TABLE transactions ADD COLUMN IF NOT EXISTS recurring_id INTEGER
   REFERENCES recurring_transactions(id) ON DELETE SET NULL;
+
+-- US16, US17 Semester planner: spread a lump sum (like an OSAP payment) across the
+-- months of a semester, then compare the plan with what was actually spent.
+CREATE TABLE IF NOT EXISTS semester_plans (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name       TEXT NOT NULL,
+  amount     NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+  start_date DATE NOT NULL,
+  end_date   DATE NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (end_date >= start_date)
+);

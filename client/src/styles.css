@@ -578,3 +578,19 @@ a.sidebar-user:hover { background: rgba(255, 255, 255, 0.06); }
 @media (max-width: 360px) {
   .sidebar .sidebar-nav a span { font-size: 0.625rem; }
 }
+
+/* ---------- Month picker (US20) ---------- */
+.month-picker { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.4rem; flex-wrap: wrap; }
+.month-picker .icon-btn { font-size: 1.35rem; line-height: 1; border: 1px solid var(--border); background: #fff; }
+.month-picker .icon-btn:disabled { opacity: 0.35; cursor: default; }
+.month-picker-label { min-width: 9.5rem; text-align: center; font-weight: 600; color: var(--muted); }
+
+/* ---------- Danger zone (US18) ---------- */
+.btn-danger { background: var(--expense); color: #fff; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-danger:disabled { opacity: 0.5; cursor: default; }
+.danger-zone { border-color: #fecaca; }
+.danger-zone h2 { color: var(--expense); margin-bottom: 0.3rem; }
+.danger-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.danger-head > div { max-width: 60ch; }
+.danger-form { margin-top: 1rem; max-width: 420px; }

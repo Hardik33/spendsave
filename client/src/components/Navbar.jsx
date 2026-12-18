@@ -1,22 +1,24 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 import {
-  DashboardIcon, ListIcon, LogoutIcon, PiggyBankIcon, TagIcon, TargetIcon, UserIcon, WalletIcon,
+  CalendarIcon, DashboardIcon, ListIcon, LogoutIcon, PiggyBankIcon, RepeatIcon, TagIcon, TargetIcon,
+  UserIcon, WalletIcon,
 } from './Icons.jsx';
 
 const LINKS = [
   { to: '/', label: 'Dashboard', icon: DashboardIcon, end: true },
   // Hidden in the phone tab bar to keep it uncluttered; reached from the dashboard there
   { to: '/transactions', label: 'Transactions', icon: ListIcon, desktopOnly: true },
+  { to: '/recurring', label: 'Recurring', icon: RepeatIcon, desktopOnly: true },
   { to: '/budgets', label: 'Budgets', icon: TargetIcon },
   { to: '/goals', label: 'Goals', icon: PiggyBankIcon },
-  { to: '/categories', label: 'Categories', icon: TagIcon },
+  { to: '/categories', label: 'Categories', icon: TagIcon, desktopOnly: true },
   { to: '/profile', label: 'Profile', icon: UserIcon },
 ];
 
 // Sidebar on laptops, bottom tab bar on phones.
-// On phones, Transactions and Log out are hidden from the bar: the dashboard links to
-// Transactions, and Log out is on the Profile page.
+// On phones the bar shows Dashboard, Budgets, Goals, Planner and Profile. The other pages are
+// linked from the Transactions page (reached from the dashboard), and Log out is on Profile.
 export default function Navbar() {
   const { user, logout } = useAuth();
   return (

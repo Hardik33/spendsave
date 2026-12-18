@@ -594,3 +594,11 @@ a.sidebar-user:hover { background: rgba(255, 255, 255, 0.06); }
 .danger-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .danger-head > div { max-width: 60ch; }
 .danger-form { margin-top: 1rem; max-width: 420px; }
+
+/* ---------- Recurring transactions (US15) ---------- */
+.header-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.form-intro { margin: -0.4rem 0 1rem; }
+.recurring-tag { color: var(--primary-dark); white-space: nowrap; }
+.recurring-tag svg { vertical-align: -2px; }
+.recurring-list li.is-paused { opacity: 0.6; }
+.recurring-list .row-actions { align-items: center; }

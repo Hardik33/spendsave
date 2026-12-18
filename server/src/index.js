@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const { initDb } = require('./db');
 const requireAuth = require('./middleware/auth');
+const { withRecurring } = require('./recurring');
 
 if (!process.env.JWT_SECRET || !process.env.DATABASE_URL) {
   console.error('Missing JWT_SECRET or DATABASE_URL. Copy server/.env.example to server/.env first.');
@@ -21,10 +22,11 @@ app.use('/api/auth', require('./routes/passwordReset'));
 
 // Everything below needs a logged-in user
 app.use('/api/categories', requireAuth, require('./routes/categories'));
-app.use('/api/transactions', requireAuth, require('./routes/transactions'));
-app.use('/api/budgets', requireAuth, require('./routes/budgets'));
+app.use('/api/transactions', requireAuth, withRecurring, require('./routes/transactions'));
+app.use('/api/budgets', requireAuth, withRecurring, require('./routes/budgets'));
+app.use('/api/recurring', requireAuth, require('./routes/recurring'));
 app.use('/api/goals', requireAuth, require('./routes/goals'));
-app.use('/api/dashboard', requireAuth, require('./routes/dashboard'));
+app.use('/api/dashboard', requireAuth, withRecurring, require('./routes/dashboard'));
 app.use('/api/profile', requireAuth, require('./routes/profile'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));

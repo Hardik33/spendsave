@@ -95,6 +95,11 @@ router.delete('/:id', async (req, res) => {
       'UPDATE transactions SET category_id = $1 WHERE category_id = $2 AND user_id = $3',
       [otherId, id, req.userId]
     );
+    // Recurring payments in this category keep running, now under "Other"
+    await client.query(
+      'UPDATE recurring_transactions SET category_id = $1 WHERE category_id = $2 AND user_id = $3',
+      [otherId, id, req.userId]
+    );
     await client.query('DELETE FROM categories WHERE id = $1 AND user_id = $2', [id, req.userId]);
     await client.query('COMMIT');
     res.json({ deleted: id, movedTransactions: moved.rowCount });

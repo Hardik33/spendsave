@@ -8,7 +8,8 @@ const router = express.Router();
 
 const SELECT_TRANSACTION = `
   SELECT t.id, t.type, t.amount, t.date, t.note,
-         t.category_id AS "categoryId", c.name AS "categoryName", c.color AS "categoryColor"
+         t.category_id AS "categoryId", c.name AS "categoryName", c.color AS "categoryColor",
+         t.recurring_id AS "recurringId"
     FROM transactions t
     JOIN categories c ON c.id = t.category_id`;
 

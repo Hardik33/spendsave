@@ -1,12 +1,13 @@
 // US10 Monthly balance, US11 Spending chart, US12 Recent transactions, US8 Budget warnings,
-// US9c Savings goals
+// US9c Savings goals, US20 Previous months
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, formatMoney, monthLabel } from '../api.js';
+import { api, currentMonth, formatMoney, monthLabel } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
 import BudgetWarningCard from '../components/BudgetWarningCard.jsx';
 import CategoryBadge from '../components/CategoryBadge.jsx';
 import Loading from '../components/Loading.jsx';
+import MonthPicker from '../components/MonthPicker.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
 import SpendingChart from '../components/SpendingChart.jsx';
 import SavingsPanel from '../components/SavingsPanel.jsx';
@@ -24,15 +25,16 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
   const [categories, setCategories] = useState([]);
   const [error, setError] = useState('');
+  const [month, setMonth] = useState(currentMonth());
 
   useEffect(() => {
-    Promise.all([api('/dashboard'), api('/budgets')])
+    Promise.all([api(`/dashboard?month=${month}`), api(`/budgets?month=${month}`)])
       .then(([dash, budgetData]) => {
         setData(dash);
         setCategories(budgetData.categories);
       })
       .catch((err) => setError(err.message));
-  }, []);
+  }, [month]);
 
   if (error) return <p className="alert alert-error" role="alert">{error}</p>;
   if (!data) return <Loading />;
@@ -40,21 +42,23 @@ export default function Dashboard() {
   const name = user?.name?.split(' ')[0] || user?.email?.split('@')[0];
   // Categories with a budget, the most used first
   const budgets = categories.filter((c) => c.budget).sort((a, b) => b.percent - a.percent);
+  const isCurrent = data.month === currentMonth();
+  const inMonth = isCurrent ? 'this month' : `in ${monthLabel(data.month)}`;
 
   return (
     <>
       <header className="page-header">
         <div>
-          <p className="eyebrow">{monthLabel(data.month)}</p>
           <h1>{greeting()}, {name}</h1>
+          <MonthPicker month={month} onChange={setMonth} />
         </div>
         <Link to="/transactions" className="btn btn-primary">
           <PlusIcon size={18} /> Add transaction
         </Link>
       </header>
 
-      <section className="hero-card" aria-label="This month's balance">
-        <p className="hero-label">Balance this month</p>
+      <section className="hero-card" aria-label={`Balance ${inMonth}`}>
+        <p className="hero-label">Balance {inMonth}</p>
         <p className="hero-value">{formatMoney(data.balance)}</p>
         <div className="hero-split">
           <div>
@@ -118,7 +122,7 @@ export default function Dashboard() {
 
       <section className="panel">
         <div className="panel-header">
-          <h2>Budgets this month</h2>
+          <h2>Budgets {inMonth}</h2>
           <Link to="/budgets" className="link">Manage</Link>
         </div>
         {budgets.length === 0 ? (

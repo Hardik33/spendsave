@@ -1,9 +1,10 @@
-// US21 Profile: change name, email and password
+// US21 Profile: change name, email and password; US18 Delete account
 import { useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
 import { LogoutIcon } from '../components/Icons.jsx';
 
+const CONFIRM_WORD = 'DELETE';
 const EMPTY_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
 export default function Profile() {
@@ -164,6 +165,8 @@ export default function Profile() {
         </form>
       </div>
 
+      <DeleteAccount onDeleted={logout} />
+
       <section className="panel profile-logout">
         <div>
           <strong>Log out</strong>
@@ -174,5 +177,85 @@ export default function Profile() {
         </button>
       </section>
     </>
+  );
+}
+
+// US18 Delete the account and all its data, after the user types their password and DELETE
+function DeleteAccount({ onDeleted }) {
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [word, setWord] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function handleDelete(e) {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await api('/profile', { method: 'DELETE', body: { password } });
+      onDeleted();
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="panel danger-zone" aria-labelledby="delete-heading">
+      <div className="danger-head">
+        <div>
+          <h2 id="delete-heading">Delete account</h2>
+          <p className="muted small">
+            Permanently removes your account and all your transactions, categories, budgets, goals,
+            recurring payments and semester plans. This can't be undone.
+          </p>
+        </div>
+        {!open && (
+          <button type="button" className="btn btn-danger" onClick={() => setOpen(true)}>
+            Delete account
+          </button>
+        )}
+      </div>
+      {open && (
+        <form className="danger-form" onSubmit={handleDelete}>
+          {error && <p className="alert alert-error" role="alert">{error}</p>}
+          <div className="field">
+            <label htmlFor="delete-password">Your password</label>
+            <input
+              id="delete-password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="delete-confirm">Type {CONFIRM_WORD} to confirm</label>
+            <input
+              id="delete-confirm"
+              type="text"
+              autoComplete="off"
+              value={word}
+              onChange={(e) => setWord(e.target.value)}
+              required
+            />
+          </div>
+          <div className="actions">
+            <button type="submit" className="btn btn-danger" disabled={busy || word !== CONFIRM_WORD}>
+              {busy ? 'Deleting…' : 'Delete my account'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-light"
+              onClick={() => { setOpen(false); setPassword(''); setWord(''); setError(''); }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }

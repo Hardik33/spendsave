@@ -82,7 +82,14 @@ function parseId(value) {
   return id;
 }
 
+// Today's date as 'YYYY-MM-DD' in the server's time zone
+function todayString() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 module.exports = {
+  todayString,
   DEFAULT_CATEGORIES,
   OTHER_CATEGORY,
   OTHER_COLOR,

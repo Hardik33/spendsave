@@ -1,12 +1,13 @@
 // US4 Add a transaction, US5 Edit or delete a transaction,
 // US13 Filter transactions, US14 Export to CSV
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, apiDownload, formatMoney, queryString, todayString } from '../api.js';
 import { useTransactionDraft } from '../TransactionDraftContext.jsx';
 import BudgetWarningCard from '../components/BudgetWarningCard.jsx';
 import CategoryBadge from '../components/CategoryBadge.jsx';
 import Loading from '../components/Loading.jsx';
-import { DownloadIcon, EditIcon, TrashIcon } from '../components/Icons.jsx';
+import { DownloadIcon, EditIcon, RepeatIcon, TagIcon, TrashIcon } from '../components/Icons.jsx';
 
 const WARNING_POPUP_MS = 5000;
 const NO_FILTERS = { from: '', to: '', categoryId: '' };
@@ -215,6 +216,10 @@ export default function Transactions() {
           <p className="eyebrow">Money in and out</p>
           <h1>Transactions</h1>
         </div>
+        <div className="header-links">
+          <Link to="/recurring" className="btn btn-light btn-sm"><RepeatIcon size={16} /> Recurring</Link>
+          <Link to="/categories" className="btn btn-light btn-sm"><TagIcon size={16} /> Categories</Link>
+        </div>
       </header>
 
       <div className="toast-area" role="status">
@@ -402,7 +407,14 @@ export default function Transactions() {
                   <CategoryBadge name={t.categoryName} color={t.categoryColor} />
                   <div className="tx-main">
                     <strong>{t.note || t.categoryName}</strong>
-                    <span className="muted small">{t.categoryName} · {t.date}</span>
+                    <span className="muted small">
+                      {t.categoryName} · {t.date}
+                      {t.recurringId && (
+                        <span className="recurring-tag" title="Added automatically by a recurring transaction">
+                          {' · '}<RepeatIcon size={12} /> Recurring
+                        </span>
+                      )}
+                    </span>
                   </div>
                   <span className={`tx-amount ${t.type}`}>
                     {t.type === 'income' ? '+' : '−'}{formatMoney(t.amount)}

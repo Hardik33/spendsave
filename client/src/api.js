@@ -96,6 +96,18 @@ export function todayString() {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
+// 'YYYY-MM' for this month, in the user's time zone
+export function currentMonth() {
+  return todayString().slice(0, 7);
+}
+
+// Moves a 'YYYY-MM' month forward or back, e.g. shiftMonth('2026-01', -1) -> '2025-12'
+export function shiftMonth(month, delta) {
+  const [y, m] = month.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
 export function monthLabel(month) {
   const [y, m] = month.split('-').map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' });

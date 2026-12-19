@@ -1,8 +1,9 @@
-// US7 Set a monthly budget, US8 Budget warning at 80%
+// US7 Set a monthly budget, US8 Budget warning at 80%, US20 Previous months
 import { useEffect, useState } from 'react';
-import { api, formatMoney, monthLabel } from '../api.js';
+import { api, currentMonth, formatMoney, monthLabel } from '../api.js';
 import CategoryBadge from '../components/CategoryBadge.jsx';
 import Loading from '../components/Loading.jsx';
+import MonthPicker from '../components/MonthPicker.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
 
 function status(c) {
@@ -17,9 +18,10 @@ export default function Budgets() {
   const [inputs, setInputs] = useState({});
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [month, setMonth] = useState(currentMonth());
 
-  async function load() {
-    const result = await api('/budgets');
+  async function load(m = month) {
+    const result = await api(`/budgets?month=${m}`);
     // Income isn't spending, so it doesn't get a budget.
     result.categories = result.categories.filter((c) => c.categoryName.toLowerCase() !== 'income');
     setData(result);
@@ -29,8 +31,10 @@ export default function Budgets() {
   }
 
   useEffect(() => {
-    load().catch((err) => setError(err.message));
-  }, []);
+    setMessage('');
+    load(month).catch((err) => setError(err.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [month]);
 
   async function save(e, c) {
     e.preventDefault();
@@ -74,8 +78,8 @@ export default function Budgets() {
     <>
       <header className="page-header">
         <div>
-          <p className="eyebrow">{monthLabel(data.month)}</p>
           <h1>Monthly budgets</h1>
+          <MonthPicker month={month} onChange={setMonth} />
         </div>
       </header>
 
@@ -84,7 +88,9 @@ export default function Budgets() {
 
       <section className="panel budget-summary">
         <div>
-          <span className="muted small">Budgeted spending this month</span>
+          <span className="muted small">
+            Budgeted spending {data.month === currentMonth() ? 'this month' : `in ${monthLabel(data.month)}`}
+          </span>
           <p className="summary-value">
             {formatMoney(totalSpent)} <span className="muted">of {formatMoney(totalBudget)}</span>
           </p>

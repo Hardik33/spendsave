@@ -98,3 +98,38 @@ CREATE TABLE IF NOT EXISTS password_resets (
   used_at    TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- US15 Recurring transactions (rent, phone bill, paycheque...).
+-- next_date is the next day a transaction is due; occurrences counts how many were added,
+-- so monthly dates are always worked out from start_date (Jan 31 -> Feb 28 -> Mar 31).
+CREATE TABLE IF NOT EXISTS recurring_transactions (
+  id          SERIAL PRIMARY KEY,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+  type        TEXT NOT NULL CHECK (type IN ('income', 'expense')),
+  amount      NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+  note        TEXT,
+  frequency   TEXT NOT NULL CHECK (frequency IN ('weekly', 'monthly')),
+  start_date  DATE NOT NULL,
+  next_date   DATE NOT NULL,
+  occurrences INTEGER NOT NULL DEFAULT 0,
+  paused      BOOLEAN NOT NULL DEFAULT false,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Transactions created by a recurring rule remember it (kept if the rule is deleted)
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS recurring_id INTEGER
+  REFERENCES recurring_transactions(id) ON DELETE SET NULL;
+
+-- US16, US17 Semester planner: spread a lump sum (like an OSAP payment) across the
+-- months of a semester, then compare the plan with what was actually spent.
+CREATE TABLE IF NOT EXISTS semester_plans (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name       TEXT NOT NULL,
+  amount     NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+  start_date DATE NOT NULL,
+  end_date   DATE NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (end_date >= start_date)
+);

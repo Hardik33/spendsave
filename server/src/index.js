@@ -1,3 +1,5 @@
+const path = require('path');
+const fs = require('fs');
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -31,6 +33,13 @@ app.use('/api/dashboard', requireAuth, withRecurring, require('./routes/dashboar
 app.use('/api/profile', requireAuth, require('./routes/profile'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
+
+// In production, the same server also serves the built React app (client/dist).
+const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get('/{*splat}', (req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+}
 
 // Error handler. Express 5 sends errors from async routes here automatically.
 // eslint-disable-next-line no-unused-vars

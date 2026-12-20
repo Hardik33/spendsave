@@ -50,7 +50,7 @@ router.post('/forgot-password', async (req, res) => {
       [user.id, hashToken(token), LINK_VALID_FOR]
     );
 
-    const appUrl = (process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const appUrl = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').replace(/\/+$/, '');
     // Not awaited, so the reply takes the same time whether or not the account exists
     sendPasswordResetEmail(user.email, `${appUrl}/reset-password?token=${token}`).catch((err) => {
       console.error('Could not send the password reset email. Check the SMTP settings in .env.');
